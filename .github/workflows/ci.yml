@@ -37,3 +37,21 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  contract:
+    # The front end's API types are generated from the backend's models and committed.
+    # This fails when one side changed without the other.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: uv sync --locked
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run generate:api
+        working-directory: frontend
+      - run: git diff --exit-code -- frontend/src/api/schema.d.ts

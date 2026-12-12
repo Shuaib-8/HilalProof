@@ -23,8 +23,31 @@ ReasonCode = Literal[
 ]
 
 
+TimeSource = Literal["photo_utc_offset", "zone_of_coordinates", "gps_time_stamp"]
+
+
 class Health(BaseModel):
     status: str
+
+
+class InspectResponse(BaseModel):
+    """What the photo's metadata says, for the visitor to confirm or correct."""
+
+    captured_at_utc: datetime | None = Field(
+        description="Capture time, when the photo carries enough to place it in UTC."
+    )
+    time_source: TimeSource | None = Field(
+        description="Which part of the metadata the UTC time was worked out from."
+    )
+    camera_local_time: datetime | None = Field(
+        description="The wall-clock time the camera wrote, with no zone attached."
+    )
+    latitude: float | None
+    longitude: float | None
+    time_zone: str | None = Field(description="IANA zone of the coordinates, when present.")
+    preview_data_url: str = Field(
+        description="A small JPEG of the photo with its metadata removed, as a data URL."
+    )
 
 
 class Reason(BaseModel):
