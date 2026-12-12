@@ -15,6 +15,11 @@
     @apply bg-slate-950 text-slate-100 antialiased;
   }
 
+  /* Focused by the app when a screen opens; it is not a control. */
+  h1:focus {
+    outline: none;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-amber-300;
   }

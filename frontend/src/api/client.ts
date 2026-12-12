@@ -6,6 +6,7 @@ export type VerdictResponse = components['schemas']['VerdictResponse']
 export type Facts = components['schemas']['Facts']
 export type Reason = components['schemas']['Reason']
 export type Sky = components['schemas']['Sky']
+export type Sample = components['schemas']['Sample']
 
 /** What the visitor confirmed. Any value may be absent; the service then says so. */
 export type ConfirmedSighting = {
@@ -59,19 +60,30 @@ function describe(error: unknown): string {
   return 'The request was not accepted.'
 }
 
-export async function inspectPhoto(photo: File): Promise<InspectResponse> {
+type Answer<T> = { data?: T; error?: unknown; response: Response }
+
+/** Wait for a call, turning a refusal or a lost connection into an `ApiError`. */
+async function answerTo<T>(call: Promise<Answer<T>>): Promise<T> {
+  let answer: Answer<T>
   try {
-    const { data, error, response } = await client.POST('/api/inspect', {
+    answer = await call
+  } catch {
+    throw new ApiError(0, UNREACHABLE)
+  }
+  if (answer.data === undefined) {
+    throw new ApiError(answer.response.status, describe(answer.error))
+  }
+  return answer.data
+}
+
+export async function inspectPhoto(photo: File): Promise<InspectResponse> {
+  return answerTo(
+    client.POST('/api/inspect', {
       // The generated type describes the upload as a string; the browser sends the file.
       body: { photo: photo as unknown as string },
       bodySerializer: () => toFormData({ photo }),
-    })
-    if (data === undefined) throw new ApiError(response.status, describe(error))
-    return data
-  } catch (failure) {
-    if (failure instanceof ApiError) throw failure
-    throw new ApiError(0, UNREACHABLE)
-  }
+    }),
+  )
 }
 
 export async function requestVerdict(sighting: ConfirmedSighting): Promise<VerdictResponse> {
@@ -82,15 +94,17 @@ export async function requestVerdict(sighting: ConfirmedSighting): Promise<Verdi
     latitude: sighting.latitude === null ? null : String(sighting.latitude),
     longitude: sighting.longitude === null ? null : String(sighting.longitude),
   }
-  try {
-    const { data, error, response } = await client.POST('/api/verdict', {
-      body: {},
-      bodySerializer: () => toFormData(fields),
-    })
-    if (data === undefined) throw new ApiError(response.status, describe(error))
-    return data
-  } catch (failure) {
-    if (failure instanceof ApiError) throw failure
-    throw new ApiError(0, UNREACHABLE)
-  }
+  return answerTo(
+    client.POST('/api/verdict', { body: {}, bodySerializer: () => toFormData(fields) }),
+  )
+}
+
+export async function listSamples(): Promise<Sample[]> {
+  return answerTo(client.GET('/api/samples'))
+}
+
+export async function requestSampleVerdict(sample: Sample): Promise<VerdictResponse> {
+  return answerTo(
+    client.POST('/api/samples/{sample_id}/verdict', { params: { path: { sample_id: sample.id } } }),
+  )
 }

@@ -6,6 +6,10 @@ function degrees(value: number): string {
   return `${value.toFixed(1)}°`
 }
 
+function height(altitude: number): string {
+  return `${degrees(Math.abs(altitude))} ${altitude < 0 ? 'below' : 'above'} the horizon`
+}
+
 function moment(value: string | null, zone: string): string {
   return value === null ? 'None that day' : formatInZone(new Date(value), zone)
 }
@@ -15,9 +19,9 @@ function rows(facts: Facts): [string, string][] {
   return [
     ['Time checked', moment(facts.checked_at_utc, zone)],
     ['Place', `${facts.latitude}, ${facts.longitude} (${zone})`],
-    ['Moon above horizon', degrees(facts.sky.moon.altitude_deg)],
+    ['Moon height', height(facts.sky.moon.altitude_deg)],
     ['Moon direction', `${degrees(facts.sky.moon.azimuth_deg)} clockwise from north`],
-    ['Sun above horizon', degrees(facts.sky.sun.altitude_deg)],
+    ['Sun height', height(facts.sky.sun.altitude_deg)],
     ['Sun to moon', degrees(facts.separation_deg)],
     ['Moon age', `${facts.moon_age_hours.toFixed(1)} hours`],
     ['Lit fraction', `${(facts.sky.illuminated_fraction * 100).toFixed(1)}%`],

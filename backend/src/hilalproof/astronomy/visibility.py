@@ -18,6 +18,9 @@ from hilalproof.astronomy.ephemeris import (
     sun_moon_separation_deg,
 )
 
+# Below this separation the crescent does not form (the Danjon limit).
+MINIMUM_SEPARATION_DEG = 7.0
+
 YallopGrade = Literal["A", "B", "C", "D", "E", "F"]
 
 # Lower bound of each grade's q range; anything below the last is grade F.

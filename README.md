@@ -9,12 +9,13 @@ It is evidence for a sighting committee to weigh, not a ruling on when a month b
 checks the sky, not the picture, so it cannot tell whether a photo was edited or staged.
 Photos are read in memory and discarded; nothing about a sighting is stored.
 
-| Confirm the time and place | Verdict |
+| Three samples to try | A verdict, with the sky at that moment |
 |---|---|
-| ![The confirm screen, with the time and place read from a photo](docs/screenshots/desktop-2-confirm.png) | ![A verdict of impossible, for a claim made the day before the new moon](docs/screenshots/desktop-6-impossible.png) |
+| ![The landing screen, with a photo upload and three samples](docs/screenshots/desktop-1-landing.png) | ![A consistent verdict for a thin crescent photographed in Kazakhstan](docs/screenshots/desktop-7-sample.png) |
 
 More screens, at desktop and phone widths, are in [`docs/screenshots/`](docs/screenshots/).
-The photo in them is a drawing made for testing, not a real sighting.
+Numbers 2 to 6 use a drawing made for testing. The sample photos are real, from Wikimedia
+Commons under CC BY-SA 4.0, and each verdict screen names the photographer.
 
 ## How it decides
 
@@ -23,7 +24,9 @@ The photo in them is a drawing made for testing, not a real sighting.
 2. A moon clearly below the horizon at the claimed time is impossible.
 3. A moon less than 7 degrees from the sun is impossible: no crescent forms that close.
 4. A moon more than three days old and above the horizon is consistent.
-5. A younger moon is graded by Yallop's criterion (HM Nautical Almanac Office Technical
+5. A younger moon claimed in daylight is inconclusive: a crescent that thin is normally seen
+   after sunset.
+6. Any other young moon is graded by Yallop's criterion (HM Nautical Almanac Office Technical
    Note 69, 1997). Grades A to C are consistent. Grades D to F are inconclusive, because a
    camera can record a crescent the eye cannot see.
 
@@ -49,6 +52,20 @@ Then open <http://localhost:8000>.
   does.
 - Put it behind HTTPS. A managed host does this for you; on your own server use a reverse
   proxy such as Caddy.
+
+### On Render
+
+`render.yaml` describes the service. In the Render dashboard choose **New > Blueprint**, pick
+this repository and apply it. Render builds the Dockerfile, serves it over HTTPS and deploys
+again whenever `main` changes and its checks pass.
+
+The app fits a 512 MB plan: one photo is decoded at a time, and the largest accepted photos
+peak at about 420 MB.
+
+## Add a sample
+
+Put a photo in `backend/src/hilalproof/samples/data/` and an entry in `samples.json` beside
+it. No code changes. The tests check that each sample gets the verdict its entry declares.
 
 ## Develop
 

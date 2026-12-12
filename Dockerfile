@@ -23,6 +23,9 @@ RUN uv sync --locked --no-dev
 COPY --from=web /web/dist ./static
 ENV HILALPROOF_STATIC_DIR=/app/static \
     PORT=8000
+# Hands a decoded photo's memory back to the system at once, not just to the process, so a
+# few large photos in a row fit on a 512 MB host.
+ENV MALLOC_MMAP_THRESHOLD_=1048576
 EXPOSE 8000
 USER nobody
 

@@ -158,3 +158,14 @@ def test_the_preview_of_a_sideways_photo_is_upright() -> None:
     preview = Image.open(BytesIO(read_photo(buffer.getvalue()).preview_jpeg))
 
     assert preview.size == (1200, 1600)
+
+
+def test_the_preview_of_a_large_sideways_see_through_photo_is_upright() -> None:
+    exif = Image.Exif()
+    exif[ExifTags.Base.Orientation] = 6
+    buffer = BytesIO()
+    Image.new("RGBA", (4000, 3000)).save(buffer, format="PNG", exif=exif)
+
+    preview = Image.open(BytesIO(read_photo(buffer.getvalue()).preview_jpeg))
+
+    assert preview.size == (1200, 1600)
