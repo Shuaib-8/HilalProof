@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import anyio
 from fastapi import APIRouter, Form, HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 
 from hilalproof.astronomy.ephemeris import Place
 from hilalproof.intake.metadata import (
@@ -17,7 +18,8 @@ from hilalproof.intake.metadata import (
     UnreadablePhoto,
     read_photo,
 )
-from hilalproof.models import Health, InspectResponse, VerdictResponse
+from hilalproof.models import Health, InspectResponse, Sample, VerdictResponse
+from hilalproof.samples.catalog import CatalogueEntry, sample_catalogue
 from hilalproof.sighting import is_self_reported
 from hilalproof.verdict import judge
 
@@ -74,6 +76,19 @@ def _to_utc(local_time: datetime | None, time_zone: str | None) -> datetime | No
     return local_time.replace(tzinfo=zone).astimezone(UTC)
 
 
+def _to_place(latitude: float | None, longitude: float | None) -> Place | None:
+    if latitude is None or longitude is None:
+        return None
+    return Place(latitude=latitude, longitude=longitude)
+
+
+def _find_sample(sample_id: str) -> CatalogueEntry:
+    entry = sample_catalogue().get(sample_id)
+    if entry is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no sample with that name.")
+    return entry
+
+
 @router.get("/health")
 async def health() -> Health:
     return Health(status="ok")
@@ -96,6 +111,32 @@ async def inspect(photo: UploadFile) -> InspectResponse:
     )
 
 
+@router.get("/samples")
+async def samples() -> list[Sample]:
+    """The built-in sightings, each with the source and licence of its photo."""
+    return [
+        Sample(**entry.model_dump(exclude={"photo"}), image_url=f"/api/samples/{entry.id}/photo")
+        for entry in sample_catalogue().values()
+    ]
+
+
+@router.get("/samples/{sample_id}/photo", response_class=FileResponse)
+async def sample_photo(sample_id: str) -> FileResponse:
+    return FileResponse(_find_sample(sample_id).photo_path)
+
+
+@router.post("/samples/{sample_id}/verdict")
+async def sample_verdict(sample_id: str) -> VerdictResponse:
+    """Check a built-in sample's claim by the same rules as an uploaded sighting."""
+    claim = _find_sample(sample_id).claim
+    return await run_in_threadpool(
+        judge,
+        when=_to_utc(claim.local_time, claim.time_zone),
+        place=_to_place(claim.latitude, claim.longitude),
+        self_reported=False,
+    )
+
+
 @router.post("/verdict")
 async def verdict(
     photo: UploadFile | None = None,
@@ -110,11 +151,7 @@ async def verdict(
     confirmed time and place still match what the photo says.
     """
     when = _to_utc(local_time, time_zone)
-    place = (
-        Place(latitude=latitude, longitude=longitude)
-        if latitude is not None and longitude is not None
-        else None
-    )
+    place = _to_place(latitude, longitude)
     metadata = None if photo is None else await _read_upload(photo)
     return await run_in_threadpool(
         judge, when=when, place=place, self_reported=is_self_reported(metadata, when, place)

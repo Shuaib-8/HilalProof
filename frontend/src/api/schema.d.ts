@@ -41,6 +41,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Samples
+         * @description The built-in sightings, each with the source and licence of its photo.
+         */
+        get: operations["samples_api_samples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/{sample_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sample Photo */
+        get: operations["sample_photo_api_samples__sample_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/samples/{sample_id}/verdict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sample Verdict
+         * @description Check a built-in sample's claim by the same rules as an uploaded sighting.
+         */
+        post: operations["sample_verdict_api_samples__sample_id__verdict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/verdict": {
         parameters: {
             query?: never;
@@ -195,6 +252,77 @@ export interface components {
             text: string;
         };
         /**
+         * Sample
+         * @description A built-in sighting a visitor can check without a photo of their own.
+         */
+        Sample: {
+            claim: components["schemas"]["SampleClaim"];
+            /**
+             * Claim Is Constructed
+             * @description True when the claim was made up to demonstrate a verdict.
+             */
+            claim_is_constructed: boolean;
+            /** Claim Note */
+            claim_note: string;
+            /**
+             * Expected Verdict
+             * @enum {string}
+             */
+            expected_verdict: "consistent" | "impossible" | "inconclusive";
+            /** Id */
+            id: string;
+            /** Image Url */
+            image_url: string;
+            provenance: components["schemas"]["SampleProvenance"];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * SampleClaim
+         * @description The time and place a sample is checked for.
+         */
+        SampleClaim: {
+            /** Latitude */
+            latitude: number | null;
+            /**
+             * Local Time
+             * Format: date-time
+             */
+            local_time: string;
+            /** Longitude */
+            longitude: number | null;
+            /** Place Name */
+            place_name: string | null;
+            /** Time Zone */
+            time_zone: string;
+        };
+        /**
+         * SampleProvenance
+         * @description Where a sample's photo came from.
+         */
+        SampleProvenance: {
+            /** Author */
+            author: string;
+            /**
+             * Changes
+             * @description How the photo shown differs from the original.
+             */
+            changes: string;
+            /** Licence */
+            licence: string;
+            /** Licence Url */
+            licence_url: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Taken
+             * @description When and where the photo was really taken.
+             */
+            taken: string;
+        };
+        /**
          * Sky
          * @description Everything the sky diagram draws. The front end computes no astronomy of its own.
          */
@@ -301,6 +429,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InspectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    samples_api_samples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sample"][];
+                };
+            };
+        };
+    };
+    sample_photo_api_samples__sample_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sample_verdict_api_samples__sample_id__verdict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sample_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerdictResponse"];
                 };
             };
             /** @description Validation Error */

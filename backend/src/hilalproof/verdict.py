@@ -68,13 +68,20 @@ def compass_point(azimuth_deg: float) -> str:
     return _COMPASS_POINTS[round(azimuth_deg % 360 / 22.5) % 16]
 
 
+def _zone_name(local: datetime) -> str:
+    """The zone's abbreviation. Zones without one report a bare offset such as +06."""
+    name = f"{local:%Z}"
+    return f"GMT{name}" if name[:1] in "+-" else name
+
+
 def _local(moment: datetime, zone: ZoneInfo) -> str:
     local = moment.astimezone(zone)
-    return f"{local.day} {local:%B %Y at %H:%M} {local:%Z}"
+    return f"{local.day} {local:%B %Y at %H:%M} {_zone_name(local)}"
 
 
 def _clock(moment: datetime, zone: ZoneInfo) -> str:
-    return f"{moment.astimezone(zone):%H:%M %Z}"
+    local = moment.astimezone(zone)
+    return f"{local:%H:%M} {_zone_name(local)}"
 
 
 def _age(hours: float) -> str:

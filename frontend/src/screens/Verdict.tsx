@@ -1,13 +1,18 @@
 import type { ReactElement } from 'react'
-import type { VerdictResponse } from '../api/client.ts'
+import type { Sample, VerdictResponse } from '../api/client.ts'
 import { FactsTable } from '../components/FactsTable.tsx'
 import { ReasonList } from '../components/ReasonList.tsx'
+import { SamplePanel } from '../components/SamplePanel.tsx'
+import { SkyDiagram } from '../components/SkyDiagram.tsx'
 import { Statements } from '../components/Statements.tsx'
 
 type VerdictProps = {
   verdict: VerdictResponse
   photoUrl: string
-  onEdit: () => void
+  /** Set when the verdict is for a built-in sample. */
+  sample?: Sample
+  /** Absent for a sample, which has nothing of the visitor's to correct. */
+  onEdit?: () => void
   onStartOver: () => void
 }
 
@@ -29,7 +34,13 @@ const HEADLINES: Record<VerdictResponse['verdict'], { word: string; tone: string
   },
 }
 
-export function Verdict({ verdict, photoUrl, onEdit, onStartOver }: VerdictProps): ReactElement {
+export function Verdict({
+  verdict,
+  photoUrl,
+  sample,
+  onEdit,
+  onStartOver,
+}: VerdictProps): ReactElement {
   const headline = HEADLINES[verdict.verdict]
 
   return (
@@ -47,11 +58,16 @@ export function Verdict({ verdict, photoUrl, onEdit, onStartOver }: VerdictProps
         )}
       </header>
 
-      <img
-        src={photoUrl}
-        alt="The photo that was checked"
-        className="max-h-[28rem] w-full rounded-2xl border border-slate-800 object-contain"
-      />
+      {sample !== undefined && <SamplePanel sample={sample} />}
+
+      <div className={verdict.facts === null ? '' : 'grid grid-cols-1 items-start gap-6 md:grid-cols-2'}>
+        <img
+          src={photoUrl}
+          alt="The photo that was checked"
+          className="max-h-[28rem] w-full rounded-2xl border border-slate-800 object-contain"
+        />
+        {verdict.facts !== null && <SkyDiagram sky={verdict.facts.sky} />}
+      </div>
 
       <section className="panel space-y-3">
         <h2 className="font-medium">Why</h2>
@@ -66,11 +82,17 @@ export function Verdict({ verdict, photoUrl, onEdit, onStartOver }: VerdictProps
       )}
 
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="button-primary" onClick={onEdit}>
-          Edit time or place
-        </button>
-        <button type="button" className="button-quiet" onClick={onStartOver}>
-          Start over
+        {onEdit !== undefined && (
+          <button type="button" className="button-primary" onClick={onEdit}>
+            Edit time or place
+          </button>
+        )}
+        <button
+          type="button"
+          className={onEdit === undefined ? 'button-primary' : 'button-quiet'}
+          onClick={onStartOver}
+        >
+          {sample === undefined ? 'Start over' : 'Check your own photo'}
         </button>
       </div>
 

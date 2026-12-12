@@ -1,6 +1,6 @@
-/** The three screens and what moves a visitor between them, as one state machine. */
+/** The app's screens and what moves a visitor between them, as one state machine. */
 
-import type { InspectResponse, VerdictResponse } from '../api/client.ts'
+import type { InspectResponse, Sample, VerdictResponse } from '../api/client.ts'
 import { utcToLocalInput } from './time.ts'
 
 /** The time and place as the visitor currently has them, in the form the inputs hold. */
@@ -23,9 +23,13 @@ export type FlowState =
   | { screen: 'landing'; busy: boolean; error: string | null }
   | { screen: 'confirm'; upload: Upload; draft: Draft; busy: boolean; error: string | null }
   | { screen: 'verdict'; upload: Upload; draft: Draft; verdict: VerdictResponse }
+  | { screen: 'sampleVerdict'; sample: Sample; verdict: VerdictResponse }
 
 export type FlowAction =
   | { type: 'inspectStarted' }
+  | { type: 'sampleStarted' }
+  | { type: 'sampleSucceeded'; sample: Sample; verdict: VerdictResponse }
+  | { type: 'sampleFailed'; message: string }
   | { type: 'inspectSucceeded'; upload: Upload; fallbackZone: string }
   | { type: 'inspectFailed'; message: string }
   | { type: 'draftChanged'; changes: Partial<Draft> }
@@ -64,6 +68,7 @@ export function draftFromInspection(inspection: InspectResponse, fallbackZone: s
 export function flowReducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
     case 'inspectStarted':
+    case 'sampleStarted':
       return state.screen === 'landing' && !state.busy
         ? { screen: 'landing', busy: true, error: null }
         : state
@@ -75,7 +80,10 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         busy: false,
         error: null,
       }
+    case 'sampleSucceeded':
+      return { screen: 'sampleVerdict', sample: action.sample, verdict: action.verdict }
     case 'inspectFailed':
+    case 'sampleFailed':
       return { screen: 'landing', busy: false, error: action.message }
     case 'draftChanged':
       // Locked while a check runs, so the verdict always belongs to the values shown with it.

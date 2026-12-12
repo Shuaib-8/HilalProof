@@ -88,6 +88,10 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
         </button>
       </div>
 
+      <p className="text-xs text-slate-400">
+        Your browser sends the name you search for to Open-Meteo, a public map lookup.
+      </p>
+
       {status.kind === 'message' && (
         <p role="status" className="text-sm text-amber-200">
           {status.text}

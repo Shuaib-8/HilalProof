@@ -1,0 +1,74 @@
+[
+  {
+    "id": "kazakhstan-2020",
+    "title": "A thin crescent over Kazakhstan",
+    "summary": "Photographed one evening in March 2020, with its time and place on record.",
+    "photo": "kazakhstan.jpg",
+    "expected_verdict": "consistent",
+    "claim": {
+      "local_time": "2020-03-25T20:00:09",
+      "time_zone": "Asia/Almaty",
+      "place_name": "near Akbastau, Karaganda Region, Kazakhstan",
+      "latitude": 49.31647,
+      "longitude": 73.4923
+    },
+    "claim_is_constructed": false,
+    "claim_note": "The time and place are the ones the photographer published with the photo.",
+    "provenance": {
+      "taken": "25 March 2020, near Akbastau, Kazakhstan",
+      "author": "Astrobond",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ultra-thin_young_crescent_moon.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "cropped and resized"
+    }
+  },
+  {
+    "id": "finland-2009",
+    "title": "A crescent claimed too early",
+    "summary": "A real photo from Finland, paired with a claim for the evening before the new moon.",
+    "photo": "finland.jpg",
+    "expected_verdict": "impossible",
+    "claim": {
+      "local_time": "2009-05-23T22:45:00",
+      "time_zone": "Europe/Helsinki",
+      "place_name": "Järvenpää, Finland",
+      "latitude": 60.4737,
+      "longitude": 25.0899
+    },
+    "claim_is_constructed": true,
+    "claim_note": "We made this claim up to show how a mistaken date is caught. The photographer did not make it: the photo was taken after the new moon.",
+    "provenance": {
+      "taken": "26 May 2009, Järvenpää, Finland, about 34 hours after the new moon",
+      "author": "Mika-Pekka Markkanen",
+      "source_url": "https://commons.wikimedia.org/wiki/File:34_Hours_After_New_Moon.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "resized"
+    }
+  },
+  {
+    "id": "adana-2016",
+    "title": "A forwarded photo with no location",
+    "summary": "A clear crescent, checked the way a messaging app would deliver it.",
+    "photo": "adana.jpg",
+    "expected_verdict": "inconclusive",
+    "claim": {
+      "local_time": "2016-05-09T22:30:00",
+      "time_zone": "Europe/Istanbul",
+      "place_name": null,
+      "latitude": null,
+      "longitude": null
+    },
+    "claim_is_constructed": false,
+    "claim_note": "The photographer did record the place. We left it out, because messaging apps often remove it.",
+    "provenance": {
+      "taken": "9 May 2016, Sarıçam, Adana, Turkey",
+      "author": "Zeynel Cebeci",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Crescent_moon_-_Hilal.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "resized"
+    }
+  }
+]

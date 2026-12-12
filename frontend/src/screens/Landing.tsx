@@ -1,13 +1,16 @@
 import type { ChangeEvent, ReactElement } from 'react'
+import type { Sample } from '../api/client.ts'
+import { SampleList } from '../components/SampleList.tsx'
 import { Statements } from '../components/Statements.tsx'
 
 type LandingProps = {
   busy: boolean
   error: string | null
   onPhoto: (photo: File) => void
+  onSample: (sample: Sample) => void
 }
 
-export function Landing({ busy, error, onPhoto }: LandingProps): ReactElement {
+export function Landing({ busy, error, onPhoto, onSample }: LandingProps): ReactElement {
   function choose(event: ChangeEvent<HTMLInputElement>): void {
     const photo = event.target.files?.[0]
     // Clearing the input lets the same file be chosen again after an error.
@@ -36,7 +39,7 @@ export function Landing({ busy, error, onPhoto }: LandingProps): ReactElement {
             disabled={busy}
             onChange={choose}
           />
-          {busy ? 'Reading your photo…' : 'Choose a photo'}
+          {busy ? 'One moment…' : 'Choose a photo'}
         </label>
         <p className="text-sm text-slate-400">
           JPEG, PNG or HEIC, up to 25 MB. If your phone removed the time or location when the
@@ -48,6 +51,8 @@ export function Landing({ busy, error, onPhoto }: LandingProps): ReactElement {
           </p>
         )}
       </section>
+
+      <SampleList busy={busy} onPick={onSample} />
 
       <Statements />
     </div>

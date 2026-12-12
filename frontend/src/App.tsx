@@ -1,6 +1,7 @@
 import { useReducer } from 'react'
 import type { ReactElement } from 'react'
-import { ApiError, inspectPhoto, requestVerdict } from './api/client.ts'
+import { ApiError, inspectPhoto, requestSampleVerdict, requestVerdict } from './api/client.ts'
+import type { Sample } from './api/client.ts'
 import { toSighting } from './lib/draft.ts'
 import { flowReducer, initialState } from './lib/flow.ts'
 import { browserZone } from './lib/time.ts'
@@ -31,6 +32,16 @@ export default function App(): ReactElement {
     }
   }
 
+  async function trySample(sample: Sample): Promise<void> {
+    dispatch({ type: 'sampleStarted' })
+    try {
+      const verdict = await requestSampleVerdict(sample)
+      dispatch({ type: 'sampleSucceeded', sample, verdict })
+    } catch (failure) {
+      dispatch({ type: 'sampleFailed', message: messageFor(failure) })
+    }
+  }
+
   async function check(): Promise<void> {
     if (state.screen !== 'confirm' || state.busy) return
     dispatch({ type: 'verdictStarted' })
@@ -50,7 +61,12 @@ export default function App(): ReactElement {
       </p>
       <main>
         {state.screen === 'landing' && (
-          <Landing busy={state.busy} error={state.error} onPhoto={(photo) => void inspect(photo)} />
+          <Landing
+            busy={state.busy}
+            error={state.error}
+            onPhoto={(photo) => void inspect(photo)}
+            onSample={(sample) => void trySample(sample)}
+          />
         )}
         {state.screen === 'confirm' && (
           <Confirm
@@ -68,6 +84,14 @@ export default function App(): ReactElement {
             verdict={state.verdict}
             photoUrl={state.upload.inspection.preview_data_url}
             onEdit={() => dispatch({ type: 'editRequested' })}
+            onStartOver={() => dispatch({ type: 'startedOver' })}
+          />
+        )}
+        {state.screen === 'sampleVerdict' && (
+          <Verdict
+            verdict={state.verdict}
+            photoUrl={state.sample.image_url}
+            sample={state.sample}
             onStartOver={() => dispatch({ type: 'startedOver' })}
           />
         )}
