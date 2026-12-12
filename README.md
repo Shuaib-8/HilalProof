@@ -1,0 +1,64 @@
+# Hilal Proof
+
+Hilal Proof checks a claimed sighting of the new crescent moon. Upload a photo, confirm
+when and where it was taken, and it tells you whether the moon could have been seen at
+that time and place: **consistent**, **impossible** or **inconclusive**, with the reasons
+and the numbers behind them.
+
+It is evidence for a sighting committee to weigh, not a ruling on when a month begins. It
+checks the sky, not the picture, so it cannot tell whether a photo was edited or staged.
+Photos are read in memory and discarded; nothing about a sighting is stored.
+
+## How it decides
+
+1. A claim in the three days before a new moon is impossible: the new crescent does not
+   exist yet.
+2. A moon clearly below the horizon at the claimed time is impossible.
+3. A moon less than 7 degrees from the sun is impossible: no crescent forms that close.
+4. A moon more than three days old and above the horizon is consistent.
+5. A younger moon is graded by Yallop's criterion (HM Nautical Almanac Office Technical
+   Note 69, 1997). Grades A to C are consistent. Grades D to F are inconclusive, because a
+   camera can record a crescent the eye cannot see.
+
+Positions come from [Astronomy Engine](https://github.com/cosinekitty/astronomy). The tests
+check new-moon, sunset and moonset times against the US Naval Observatory.
+
+## Run it
+
+With Docker, as one container serving the page and the API on one port:
+
+```bash
+docker build -t hilalproof .
+docker run --restart unless-stopped -p 8000:8000 hilalproof
+```
+
+Then open <http://localhost:8000>.
+
+- `PORT` sets the port the app listens on inside the container. Managed hosts such as
+  Fly.io and Render set it for you.
+- Run it under a restart-on-failure policy, as above, so a crash or reboot does not leave
+  a dead link.
+- Point a free uptime check at `/api/health` so you hear about an outage before a visitor
+  does.
+- Put it behind HTTPS. A managed host does this for you; on your own server use a reverse
+  proxy such as Caddy.
+
+## Develop
+
+Two processes, with the front end's dev server proxying `/api` to the backend:
+
+```bash
+cd backend && uv sync && uv run uvicorn hilalproof.main:app --reload --port 8000
+cd frontend && npm install && npm run dev
+```
+
+Checks:
+
+```bash
+cd backend && uv run pytest && uv run ruff check && uv run ruff format --check && uv run pyrefly check
+cd frontend && npm test && npm run lint && npm run typecheck && npm run build
+```
+
+The front end's API types in `frontend/src/api/schema.d.ts` are generated from the
+backend's models. After changing `backend/src/hilalproof/models.py` or a route, run
+`npm run generate:api` in `frontend/` and commit the result.
