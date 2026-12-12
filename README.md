@@ -53,6 +53,15 @@ Then open <http://localhost:8000>.
 - Put it behind HTTPS. A managed host does this for you; on your own server use a reverse
   proxy such as Caddy.
 
+### On Render
+
+`render.yaml` describes the service. In the Render dashboard choose **New > Blueprint**, pick
+this repository and apply it. Render builds the Dockerfile, serves it over HTTPS and deploys
+again whenever `main` changes and its checks pass.
+
+The app fits a 512 MB plan: one photo is decoded at a time, and the largest accepted photos
+peak at about 420 MB.
+
 ## Add a sample
 
 Put a photo in `backend/src/hilalproof/samples/data/` and an entry in `samples.json` beside

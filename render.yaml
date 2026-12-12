@@ -1,0 +1,13 @@
+# Render Blueprint: one web service built from the Dockerfile.
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: hilalproof
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
