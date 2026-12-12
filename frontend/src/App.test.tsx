@@ -125,6 +125,55 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  window.localStorage.clear()
+  delete document.documentElement.dataset.theme
+})
+
+test('the name at the top goes back to a fresh landing screen', async () => {
+  stubApi([200, withMetadata])
+  render(<App />)
+  await upload()
+  await screen.findByRole('heading', { name: 'Confirm the time and place' })
+
+  await userEvent.click(screen.getByRole('button', { name: /back to the start/ }))
+
+  expect(screen.getByRole('heading', { name: 'Was that crescent really there?' })).toBeDefined()
+  expect(screen.getByLabelText('Choose a photo')).toHaveProperty('disabled', false)
+})
+
+test('an answer that arrives after going back to the start is ignored', async () => {
+  let answer: (response: Response) => void = () => {}
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((request: Request): Promise<Response> =>
+      request.url.endsWith('/api/samples')
+        ? Promise.resolve(Response.json([earlyClaim]))
+        : new Promise((resolve) => {
+            answer = resolve
+          }),
+    ),
+  )
+  render(<App />)
+  await upload()
+
+  await userEvent.click(screen.getByRole('button', { name: /back to the start/ }))
+  answer(Response.json(withMetadata))
+  await new Promise((resolve) => setTimeout(resolve, 0))
+
+  expect(screen.getByRole('heading', { name: 'Was that crescent really there?' })).toBeDefined()
+  expect(screen.getByLabelText('Choose a photo')).toHaveProperty('disabled', false)
+})
+
+test('light mode can be chosen and is remembered, and dark is the default', async () => {
+  const first = render(<App />)
+  expect(screen.getByRole('button', { name: 'Light mode' })).toBeDefined()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Light mode' }))
+  expect(document.documentElement.dataset.theme).toBe('light')
+
+  first.unmount()
+  render(<App />)
+  expect(screen.getByRole('button', { name: 'Dark mode' })).toBeDefined()
 })
 
 test('a sample goes straight to its verdict and states where its photo came from', async () => {
