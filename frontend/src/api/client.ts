@@ -29,7 +29,12 @@ export class ApiError extends Error {
   }
 }
 
-const client = createClient<paths>({ baseUrl: '/' })
+// The API is served from the same origin as the page, in development and in production.
+const client = createClient<paths>({
+  baseUrl: window.location.origin,
+  // Looked up on each call, not captured once, so a test can stand in for the network.
+  fetch: (request) => globalThis.fetch(request),
+})
 
 const UNREACHABLE = 'The service could not be reached. Check your connection and try again.'
 
