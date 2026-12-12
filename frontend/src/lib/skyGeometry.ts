@@ -9,26 +9,31 @@
 import type { Sky } from '../api/client.ts'
 
 type SkyPoint = Sky['moon']
+type Position = Pick<SkyPoint, 'altitude_deg' | 'azimuth_deg'>
 
 const UNITS_PER_DEGREE = 2
 const LEFT_AZIMUTH = 180
 const RIGHT_AZIMUTH = 360
-const TOP_ALTITUDE = 70
-const BOTTOM_ALTITUDE = -20
-/** Keeps a body drawn at the edge from being cut in half by it. */
-const EDGE_INSET = 14
+const TOP_ALTITUDE = 62
+const BOTTOM_ALTITUDE = -18
+/** Room around the plotted sky for a body at its edge, with a label above or below it. */
+const MARGIN = 24
+const COMPASS_STRIP = 14
+
+const plotWidth = (RIGHT_AZIMUTH - LEFT_AZIMUTH) * UNITS_PER_DEGREE
+const plotHeight = (TOP_ALTITUDE - BOTTOM_ALTITUDE) * UNITS_PER_DEGREE
 
 export const PANEL = {
-  width: (RIGHT_AZIMUTH - LEFT_AZIMUTH) * UNITS_PER_DEGREE,
-  height: (TOP_ALTITUDE - BOTTOM_ALTITUDE) * UNITS_PER_DEGREE,
-  horizonY: TOP_ALTITUDE * UNITS_PER_DEGREE,
+  width: plotWidth + 2 * MARGIN,
+  height: plotHeight + 2 * MARGIN + COMPASS_STRIP,
+  horizonY: MARGIN + TOP_ALTITUDE * UNITS_PER_DEGREE,
 } as const
 
 export type PanelPoint = {
   x: number
   y: number
   belowHorizon: boolean
-  /** The body is outside the panel and has been moved to the nearest edge. */
+  /** The body is outside the plotted sky and has been moved to its edge. */
   offPanel: boolean
 }
 
@@ -37,20 +42,33 @@ function clamp(value: number, low: number, high: number): number {
 }
 
 export function azimuthToX(azimuth: number): number {
-  return (azimuth - LEFT_AZIMUTH) * UNITS_PER_DEGREE
+  return MARGIN + (azimuth - LEFT_AZIMUTH) * UNITS_PER_DEGREE
 }
 
-export function projectToPanel({ altitude_deg, azimuth_deg }: SkyPoint): PanelPoint {
-  // The eastern half of the sky is off the panel. Each quarter goes to the edge it is
-  // nearer to: east to south belongs at the left, north to east at the right.
-  const azimuth = azimuth_deg < 90 ? azimuth_deg + 360 : azimuth_deg
-  const trueX = azimuthToX(azimuth)
-  const trueY = (TOP_ALTITUDE - altitude_deg) * UNITS_PER_DEGREE
+function isInWesternHalf({ azimuth_deg }: Position): boolean {
+  return azimuth_deg >= LEFT_AZIMUTH && azimuth_deg <= RIGHT_AZIMUTH
+}
+
+/** Which edge a body in the eastern half goes to, given the other body in the sky. */
+function belongsAtRightEdge(body: Position, other: Position): boolean {
+  if (isInWesternHalf(other)) {
+    // Keep it on its true side of the body that is in view, so the crescent still faces the sun.
+    const clockwiseFromOther = (body.azimuth_deg - other.azimuth_deg + 360) % 360
+    return clockwiseFromOther < 180
+  }
+  return body.azimuth_deg < 90
+}
+
+/** Where to draw a body. `other` is the sun when placing the moon, and the moon for the sun. */
+export function projectToPanel(body: Position, other: Position): PanelPoint {
+  const inWesternHalf = isInWesternHalf(body)
+  const edge = belongsAtRightEdge(body, other) ? RIGHT_AZIMUTH : LEFT_AZIMUTH
+  const altitude = clamp(body.altitude_deg, BOTTOM_ALTITUDE, TOP_ALTITUDE)
   return {
-    x: clamp(trueX, EDGE_INSET, PANEL.width - EDGE_INSET),
-    y: clamp(trueY, EDGE_INSET, PANEL.height - EDGE_INSET),
-    belowHorizon: altitude_deg < 0,
-    offPanel: trueX < 0 || trueX > PANEL.width || trueY < 0 || trueY > PANEL.height,
+    x: azimuthToX(inWesternHalf ? body.azimuth_deg : edge),
+    y: PANEL.horizonY - altitude * UNITS_PER_DEGREE,
+    belowHorizon: body.altitude_deg < 0,
+    offPanel: !inWesternHalf || altitude !== body.altitude_deg,
   }
 }
 
@@ -71,21 +89,7 @@ export function litMoonRotation(brightLimbBearing: number): number {
   return brightLimbBearing - 90
 }
 
-const COMPASS_POINTS = [
-  'north',
-  'north-east',
-  'east',
-  'south-east',
-  'south',
-  'south-west',
-  'west',
-  'north-west',
-] as const
-
-export function describePosition({ altitude_deg, azimuth_deg }: SkyPoint): string {
-  const direction = COMPASS_POINTS[Math.round(azimuth_deg / 45) % 8]
-  const height = `${Math.abs(altitude_deg).toFixed(1)}°`
-  return altitude_deg < 0
-    ? `${height} below the horizon in the ${direction}`
-    : `${height} above the horizon in the ${direction}`
+export function describePosition({ altitude_deg, direction }: SkyPoint): string {
+  const side = altitude_deg < 0 ? 'below' : 'above'
+  return `${Math.abs(altitude_deg).toFixed(1)}° ${side} the horizon in the ${direction}`
 }

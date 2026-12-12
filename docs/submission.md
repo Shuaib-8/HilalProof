@@ -40,10 +40,10 @@ No AI model runs inside the app. Every verdict comes from calculation.
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | The landing screen | Why forwarded crescent photos cause confusion, and who has to judge them |
-| 0:30 | The Kazakhstan sample | A real, barely visible crescent. The moon was 2.5° up, so the claim holds |
+| 0:30 | The Kazakhstan sample | A real crescent so thin that the photographer says only the camera caught it. They put the moon 2°40′ up; the app works out 2.5°, so the claim holds |
 | 1:15 | The Finland sample | The same check on a date we made up, before the new moon. It is caught, and the diagram shows the moon below the horizon |
 | 2:00 | Upload a photo of your own | The time and place come from the photo, you confirm them, and the verdict follows |
-| 3:00 | The forwarded photo sample | With no location it says so, and does not guess |
+| 3:00 | The forwarded photo sample | With the location removed it says so, and does not guess |
 | 3:25 | The three statements at the foot of the page | What it does not do: rule on the month, or detect edited photos |
 | 3:40 | Back to the landing screen | The shared record this could become |
 

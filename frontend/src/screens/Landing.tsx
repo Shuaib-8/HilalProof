@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ChangeEvent, ReactElement } from 'react'
 import type { Sample } from '../api/client.ts'
 import { SampleList } from '../components/SampleList.tsx'
@@ -11,11 +12,21 @@ type LandingProps = {
 }
 
 export function Landing({ busy, error, onPhoto, onSample }: LandingProps): ReactElement {
+  // Progress and errors show beside whichever control was used, so they are in view on a phone.
+  const [pickedId, setPickedId] = useState<string | null>(null)
+
+  function pick(sample: Sample): void {
+    setPickedId(sample.id)
+    onSample(sample)
+  }
+
   function choose(event: ChangeEvent<HTMLInputElement>): void {
     const photo = event.target.files?.[0]
     // Clearing the input lets the same file be chosen again after an error.
     event.target.value = ''
-    if (photo !== undefined) onPhoto(photo)
+    if (photo === undefined) return
+    setPickedId(null)
+    onPhoto(photo)
   }
 
   return (
@@ -39,20 +50,25 @@ export function Landing({ busy, error, onPhoto, onSample }: LandingProps): React
             disabled={busy}
             onChange={choose}
           />
-          {busy ? 'One moment…' : 'Choose a photo'}
+          {busy && pickedId === null ? 'Reading your photo…' : 'Choose a photo'}
         </label>
         <p className="text-sm text-slate-400">
           JPEG, PNG or HEIC, up to 25 MB. If your phone removed the time or location when the
           photo was shared, you can enter them on the next step.
         </p>
-        {error !== null && (
+        {error !== null && pickedId === null && (
           <p role="alert" className="text-sm text-rose-300">
             {error}
           </p>
         )}
       </section>
 
-      <SampleList busy={busy} onPick={onSample} />
+      <SampleList
+        busy={busy}
+        pickedId={pickedId}
+        error={pickedId === null ? null : error}
+        onPick={pick}
+      />
 
       <Statements />
     </div>

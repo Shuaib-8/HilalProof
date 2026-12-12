@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { InspectResponse, Sample, VerdictResponse } from './api/client.ts'
 import App from './App.tsx'
 
@@ -87,9 +87,10 @@ const impossible: VerdictResponse = {
     separation_deg: 8.6,
     yallop_q: null,
     yallop_grade: null,
+    crescent_forms: true,
     sky: {
-      sun: { altitude_deg: -2.9, azimuth_deg: 323 },
-      moon: { altitude_deg: -7.4, azimuth_deg: 316 },
+      sun: { altitude_deg: -2.9, azimuth_deg: 323, direction: 'northwest' },
+      moon: { altitude_deg: -7.4, azimuth_deg: 316, direction: 'northwest' },
       bright_limb_bearing_deg: 57,
       illuminated_fraction: 0.006,
     },
@@ -116,6 +117,11 @@ async function upload(): Promise<void> {
   await userEvent.upload(screen.getByLabelText('Choose a photo'), photo)
 }
 
+// jsdom has no layout, so it does not implement scrolling.
+beforeEach(() => {
+  vi.stubGlobal('scrollTo', vi.fn())
+})
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
@@ -132,18 +138,36 @@ test('a sample goes straight to its verdict and states where its photo came from
 
   await userEvent.click(await screen.findByRole('button', { name: /claimed too early/ }))
 
-  expect(await screen.findByRole('heading', { name: 'Impossible' })).toBeDefined()
+  const heading = await screen.findByRole('heading', { name: 'Impossible' })
+  expect(document.activeElement).toBe(heading)
+  expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
   expect(screen.getByText('Made-up claim')).toBeDefined()
   expect(screen.getByText(/23 May 2009 at 22:45.*Järvenpää, Finland/)).toBeDefined()
   expect(screen.getByRole('link', { name: 'CC BY-SA 4.0' })).toBeDefined()
   expect(
-    screen.getByRole('img', { name: /moon was 7.4° below the horizon in the north-west/ }),
+    screen.getByRole('img', { name: /moon was 7.4° below the horizon in the northwest/ }),
   ).toBeDefined()
   expect(screen.queryByRole('button', { name: 'Edit time or place' })).toBeNull()
 
   await userEvent.click(screen.getByRole('button', { name: 'Check your own photo' }))
 
   expect(screen.getByText('Choose a photo')).toBeDefined()
+})
+
+test('a sample that cannot be checked says so beside the samples', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (request: Request): Promise<Response> => {
+      if (request.url.endsWith('/verdict')) throw new TypeError('offline')
+      return Response.json([earlyClaim])
+    }),
+  )
+  render(<App />)
+
+  await userEvent.click(await screen.findByRole('button', { name: /claimed too early/ }))
+
+  const samples = screen.getByRole('heading', { name: 'Or try a sample' }).closest('section')
+  expect(samples?.contains(await screen.findByRole('alert'))).toBe(true)
 })
 
 test('the landing screen still takes a photo when the samples cannot be loaded', async () => {

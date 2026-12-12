@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
-import type { Sky } from '../api/client.ts'
+import type { Facts } from '../api/client.ts'
 import {
   PANEL,
   azimuthToX,
@@ -38,10 +38,11 @@ function BodyLabel({ name, point, above }: BodyLabelProps): ReactElement {
 }
 
 /** The western sky at the checked time, drawn only from what the service returned. */
-export function SkyDiagram({ sky }: { sky: Sky }): ReactElement {
+export function SkyDiagram({ facts }: { facts: Facts }): ReactElement {
+  const { sky } = facts
   const gradientId = useId()
-  const sun = projectToPanel(sky.sun)
-  const moon = projectToPanel(sky.moon)
+  const sun = projectToPanel(sky.sun, sky.moon)
+  const moon = projectToPanel(sky.moon, sky.sun)
   const moonIsHigher = moon.y <= sun.y
   const description = `The moon was ${describePosition(sky.moon)}. The sun was ${describePosition(sky.sun)}.`
 
@@ -102,11 +103,13 @@ export function SkyDiagram({ sky }: { sky: Sky }): ReactElement {
         />
         <g transform={`translate(${moon.x} ${moon.y})`} opacity={moon.belowHorizon ? 0.45 : 1}>
           <circle r={MOON_RADIUS} className="fill-slate-950/50 stroke-slate-400/50" />
-          <path
-            d={litMoonPath(sky.illuminated_fraction, MOON_RADIUS)}
-            transform={`rotate(${litMoonRotation(sky.bright_limb_bearing_deg).toFixed(1)})`}
-            className="fill-slate-50"
-          />
+          {facts.crescent_forms && (
+            <path
+              d={litMoonPath(sky.illuminated_fraction, MOON_RADIUS)}
+              transform={`rotate(${litMoonRotation(sky.bright_limb_bearing_deg).toFixed(1)})`}
+              className="fill-slate-50"
+            />
+          )}
         </g>
         <BodyLabel name="Sun" point={sun} above={!moonIsHigher} />
         <BodyLabel name="Moon" point={moon} above={moonIsHigher} />
@@ -114,7 +117,12 @@ export function SkyDiagram({ sky }: { sky: Sky }): ReactElement {
       <figcaption className="text-sm text-slate-300">
         {description}{' '}
         <span className="text-slate-400">
-          Positions are to scale. The sun and moon are drawn larger than they look.
+          {sun.offPanel || moon.offPanel
+            ? 'This view covers the western sky, so anything outside it is drawn at the edge.'
+            : 'Positions are to scale.'}{' '}
+          {facts.crescent_forms
+            ? 'The sun and moon are drawn larger than they look, and a thin crescent thicker.'
+            : 'The moon is drawn dark because no crescent forms this close to the sun.'}
         </span>
       </figcaption>
     </figure>

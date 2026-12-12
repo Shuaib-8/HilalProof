@@ -3,9 +3,10 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
-from hilalproof.astronomy.visibility import YallopGrade
+from hilalproof.astronomy.compass import compass_point
+from hilalproof.astronomy.visibility import MINIMUM_SEPARATION_DEG, YallopGrade
 from hilalproof.intake.metadata import TimeSource
 
 VerdictKind = Literal["consistent", "impossible", "inconclusive"]
@@ -60,6 +61,11 @@ class SkyPoint(BaseModel):
     altitude_deg: float = Field(description="Degrees above the horizon; negative is below.")
     azimuth_deg: float = Field(description="Degrees clockwise from north.")
 
+    @computed_field(description="The azimuth in words, such as west-southwest.")
+    @property
+    def direction(self) -> str:
+        return compass_point(self.azimuth_deg)
+
 
 class Sky(BaseModel):
     """Everything the sky diagram draws. The front end computes no astronomy of its own."""
@@ -90,6 +96,11 @@ class Facts(BaseModel):
     yallop_q: float | None
     yallop_grade: YallopGrade | None
     sky: Sky
+
+    @computed_field(description="False when the moon is too close to the sun to show a crescent.")
+    @property
+    def crescent_forms(self) -> bool:
+        return self.separation_deg >= MINIMUM_SEPARATION_DEG
 
 
 class VerdictResponse(BaseModel):

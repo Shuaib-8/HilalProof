@@ -1,4 +1,4 @@
-import { useReducer } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 import { ApiError, inspectPhoto, requestSampleVerdict, requestVerdict } from './api/client.ts'
 import type { Sample } from './api/client.ts'
@@ -17,6 +17,20 @@ function messageFor(failure: unknown): string {
 
 export default function App(): ReactElement {
   const [state, dispatch] = useReducer(flowReducer, initialState)
+
+  const main = useRef<HTMLElement>(null)
+  const shownScreen = useRef(state.screen)
+
+  // A new screen replaces the old one in place. Start it at the top and move focus to its
+  // heading, so a phone does not open it half-way down and a screen reader announces it.
+  useEffect(() => {
+    if (shownScreen.current === state.screen) return
+    shownScreen.current = state.screen
+    window.scrollTo(0, 0)
+    const heading = main.current?.querySelector('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus({ preventScroll: true })
+  }, [state.screen])
 
   async function inspect(photo: File): Promise<void> {
     dispatch({ type: 'inspectStarted' })
@@ -59,7 +73,7 @@ export default function App(): ReactElement {
         <img src="/favicon.svg" alt="" className="size-6 rounded" />
         Hilal Proof
       </p>
-      <main>
+      <main ref={main}>
         {state.screen === 'landing' && (
           <Landing
             busy={state.busy}

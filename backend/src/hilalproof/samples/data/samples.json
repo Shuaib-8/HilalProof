@@ -13,7 +13,7 @@
       "longitude": 73.4923
     },
     "claim_is_constructed": false,
-    "claim_note": "The time and place are the ones the photographer published with the photo.",
+    "claim_note": "The time and place are the photographer's own. They report that the camera caught this crescent but the eye could not. The grade below is what to expect in clear conditions, and this one is close to the bottom of grade B.",
     "provenance": {
       "taken": "25 March 2020, near Akbastau, Kazakhstan",
       "author": "Astrobond",
@@ -37,9 +37,9 @@
       "longitude": 25.0899
     },
     "claim_is_constructed": true,
-    "claim_note": "We made this claim up to show how a mistaken date is caught. The photographer did not make it: the photo was taken after the new moon.",
+    "claim_note": "We made this claim up to show how a mistaken date is caught. The photographer did not make it.",
     "provenance": {
-      "taken": "26 May 2009, Järvenpää, Finland, about 34 hours after the new moon",
+      "taken": "Järvenpää, Finland. The photographer dates it 26 May 2009 and describes it as 34 hours after the new moon",
       "author": "Mika-Pekka Markkanen",
       "source_url": "https://commons.wikimedia.org/wiki/File:34_Hours_After_New_Moon.jpg",
       "licence": "CC BY-SA 4.0",
@@ -50,7 +50,7 @@
   {
     "id": "adana-2016",
     "title": "A forwarded photo with no location",
-    "summary": "A clear crescent, checked the way a messaging app would deliver it.",
+    "summary": "A clear crescent, checked with its location removed.",
     "photo": "adana.jpg",
     "expected_verdict": "inconclusive",
     "claim": {
@@ -61,7 +61,7 @@
       "longitude": null
     },
     "claim_is_constructed": false,
-    "claim_note": "The photographer did record the place. We left it out, because messaging apps often remove it.",
+    "claim_note": "The photographer did record the place. We left it out, because photos passed on by messaging apps often arrive without it.",
     "provenance": {
       "taken": "9 May 2016, Sarıçam, Adana, Turkey",
       "author": "Zeynel Cebeci",

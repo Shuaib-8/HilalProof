@@ -156,6 +156,11 @@ export interface components {
              * Format: date-time
              */
             checked_at_utc: string;
+            /**
+             * Crescent Forms
+             * @description False when the moon is too close to the sun to show a crescent.
+             */
+            readonly crescent_forms: boolean;
             /** Hours Until Next New Moon */
             hours_until_next_new_moon: number;
             /** Latitude */
@@ -349,6 +354,11 @@ export interface components {
              * @description Degrees clockwise from north.
              */
             azimuth_deg: number;
+            /**
+             * Direction
+             * @description The azimuth in words, such as west-southwest.
+             */
+            readonly direction: string;
         };
         /** ValidationError */
         ValidationError: {

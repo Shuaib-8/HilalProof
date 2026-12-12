@@ -21,7 +21,7 @@ from hilalproof.astronomy.ephemeris import (
     sun_moon_separation_deg,
     sun_position,
 )
-from hilalproof.astronomy.visibility import yallop_visibility
+from hilalproof.astronomy.visibility import MINIMUM_SEPARATION_DEG, yallop_visibility
 from hilalproof.models import Facts, Reason, Sky, SkyPoint, VerdictKind, VerdictResponse
 from hilalproof.places import time_zone_name
 
@@ -29,8 +29,6 @@ from hilalproof.places import time_zone_name
 # sky then is the old month's waning crescent. Three days mirrors the first-visibility
 # window that follows a new moon.
 FIRST_VISIBILITY_WINDOW_HOURS = 72.0
-# Below this separation the crescent does not form (the Danjon limit).
-MINIMUM_SEPARATION_DEG = 7.0
 # The moon's centre must be clearly below the horizon before a claim is ruled out, to
 # allow for the moon's own half-degree width, unusual refraction and a raised viewpoint.
 BELOW_HORIZON_MARGIN_DEG = -1.0
@@ -44,28 +42,6 @@ _GRADE_MEANINGS = {
     "E": "not visible even with a telescope",
     "F": "not visible",
 }
-_COMPASS_POINTS = (
-    "north",
-    "north-northeast",
-    "northeast",
-    "east-northeast",
-    "east",
-    "east-southeast",
-    "southeast",
-    "south-southeast",
-    "south",
-    "south-southwest",
-    "southwest",
-    "west-southwest",
-    "west",
-    "west-northwest",
-    "northwest",
-    "north-northwest",
-)
-
-
-def compass_point(azimuth_deg: float) -> str:
-    return _COMPASS_POINTS[round(azimuth_deg % 360 / 22.5) % 16]
 
 
 def _zone_name(local: datetime) -> str:
@@ -145,7 +121,7 @@ def _deciding_reason(facts: Facts, zone: ZoneInfo) -> tuple[VerdictKind, Reason]
             text = f"The moon was {depth} at the claimed time."
         return "impossible", Reason(code="moon_below_horizon", text=text)
 
-    if facts.separation_deg < MINIMUM_SEPARATION_DEG:
+    if not facts.crescent_forms:
         return "impossible", Reason(
             code="too_close_to_sun",
             text=(
@@ -198,12 +174,12 @@ def _supporting_reasons(facts: Facts, zone: ZoneInfo) -> list[Reason]:
     if moon.altitude_deg >= 0:
         position = (
             f"At the claimed time the moon was {moon.altitude_deg:.1f} degrees above the "
-            f"horizon in the {compass_point(moon.azimuth_deg)}."
+            f"horizon in the {moon.direction}."
         )
     else:
         position = (
             f"At the claimed time the moon was {abs(moon.altitude_deg):.1f} degrees below the "
-            f"horizon in the {compass_point(moon.azimuth_deg)}."
+            f"horizon in the {moon.direction}."
         )
 
     age = (

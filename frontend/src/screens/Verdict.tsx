@@ -66,7 +66,7 @@ export function Verdict({
           alt="The photo that was checked"
           className="max-h-[28rem] w-full rounded-2xl border border-slate-800 object-contain"
         />
-        {verdict.facts !== null && <SkyDiagram sky={verdict.facts.sky} />}
+        {verdict.facts !== null && <SkyDiagram facts={verdict.facts} />}
       </div>
 
       <section className="panel space-y-3">

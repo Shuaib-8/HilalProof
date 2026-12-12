@@ -127,3 +127,25 @@ def test_a_year_at_the_edge_of_the_calendar_is_rejected(client: TestClient, year
 
     assert response.status_code == 422
     assert "outside the range" in response.json()["detail"]
+
+
+def test_a_moon_beside_the_sun_is_reported_as_showing_no_crescent(client: TestClient) -> None:
+    facts = client.post(
+        "/api/verdict",
+        data={
+            "local_time": "2026-02-17T13:40:30",
+            "time_zone": "UTC",
+            "latitude": "51.5072",
+            "longitude": "-0.1276",
+        },
+    ).json()["facts"]
+
+    assert facts["separation_deg"] < 7
+    assert facts["crescent_forms"] is False
+
+
+def test_the_diagram_and_the_reasons_name_the_same_direction(client: TestClient) -> None:
+    body = client.post("/api/samples/finland-2009/verdict").json()
+
+    direction = body["facts"]["sky"]["moon"]["direction"]
+    assert any(f"in the {direction}." in reason["text"] for reason in body["reasons"])

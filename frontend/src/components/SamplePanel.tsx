@@ -26,7 +26,7 @@ export function SamplePanel({ sample }: { sample: Sample }): ReactElement {
         <dd>
           {claimedTime(sample)}, {claim.place_name ?? 'no location given'}
         </dd>
-        <dt className="text-slate-400">Photo really taken</dt>
+        <dt className="text-slate-400">Photo taken</dt>
         <dd>{provenance.taken}</dd>
         <dt className="text-slate-400">Photo by</dt>
         <dd>
