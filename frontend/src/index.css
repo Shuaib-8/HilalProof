@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/source-sans-3';
+
+@theme {
+  --font-sans: 'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Draws the browser's own controls, such as the date picker's icon, for a dark page. */
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-amber-300;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6;
+  }
+
+  .field {
+    @apply rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500;
+  }
+
+  .button-primary {
+    @apply cursor-pointer rounded-lg bg-amber-300 px-5 py-2.5 font-medium text-slate-950 hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .button-quiet {
+    @apply cursor-pointer rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}

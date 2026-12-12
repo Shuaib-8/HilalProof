@@ -1,0 +1,55 @@
+import type { ChangeEvent, ReactElement } from 'react'
+import { Statements } from '../components/Statements.tsx'
+
+type LandingProps = {
+  busy: boolean
+  error: string | null
+  onPhoto: (photo: File) => void
+}
+
+export function Landing({ busy, error, onPhoto }: LandingProps): ReactElement {
+  function choose(event: ChangeEvent<HTMLInputElement>): void {
+    const photo = event.target.files?.[0]
+    // Clearing the input lets the same file be chosen again after an error.
+    event.target.value = ''
+    if (photo !== undefined) onPhoto(photo)
+  }
+
+  return (
+    <div className="space-y-10">
+      <header className="space-y-4">
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          Was that crescent really there?
+        </h1>
+        <p className="max-w-2xl text-lg text-slate-300">
+          Upload a photo of a claimed new-moon sighting. Hilal Proof works out where the moon
+          was at that time and place, and tells you whether the sighting was possible.
+        </p>
+      </header>
+
+      <section className="panel space-y-4">
+        <label className={`button-primary inline-flex ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/heic,image/heif"
+            className="sr-only"
+            disabled={busy}
+            onChange={choose}
+          />
+          {busy ? 'Reading your photo…' : 'Choose a photo'}
+        </label>
+        <p className="text-sm text-slate-400">
+          JPEG, PNG or HEIC, up to 25 MB. If your phone removed the time or location when the
+          photo was shared, you can enter them on the next step.
+        </p>
+        {error !== null && (
+          <p role="alert" className="text-sm text-rose-300">
+            {error}
+          </p>
+        )}
+      </section>
+
+      <Statements />
+    </div>
+  )
+}
