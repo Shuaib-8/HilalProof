@@ -155,8 +155,23 @@ def _resolve_time(
     return None, None
 
 
+def _thinned(image: Image.Image, longest_side: int) -> Image.Image:
+    """A smaller copy made by skipping pixels, still carrying the original's orientation."""
+    scale = longest_side / max(image.size)
+    size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+    orientation = image.getexif().get(ExifTags.Base.Orientation)
+    thinned = image.resize(size, Image.Resampling.NEAREST)
+    if orientation is not None:
+        thinned.getexif()[ExifTags.Base.Orientation] = orientation
+    return thinned
+
+
 def _preview(image: Image.Image) -> bytes:
     # Shrunk before it is turned upright, so turning it does not copy the full-size image.
+    if image.has_transparency_data and max(image.size) > 2 * PREVIEW_MAX_SIDE:
+        # Pillow makes a second full-size copy to shrink a see-through image smoothly.
+        # Skipping pixels first avoids that copy, which a small server has no memory for.
+        image = _thinned(image, 2 * PREVIEW_MAX_SIDE)
     image.thumbnail((PREVIEW_MAX_SIDE, PREVIEW_MAX_SIDE))
     upright = ImageOps.exif_transpose(image)
     buffer = BytesIO()

@@ -41,8 +41,8 @@ was reported each month and what was possible.
 
 ## Before wider use
 
-1. **Rate limiting.** Uploads are capped and only two photos are decoded at once, but nothing
-   limits how often one visitor can ask.
+1. **Rate limiting.** Uploads are capped and one photo is decoded at a time, so a visitor who
+   sends many large photos makes everyone else wait.
 2. **Error monitoring** that never records photos, places or times.
 3. **Our own place search, or a paid plan.** Open-Meteo's free service has usage limits, and
    it receives the place names people type.

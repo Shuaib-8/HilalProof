@@ -29,9 +29,9 @@ Latitude = Annotated[float | None, Form(ge=-90, le=90)]
 Longitude = Annotated[float | None, Form(ge=-180, le=180)]
 
 
-# A small file can decode to hundreds of megabytes, so only a few are decoded at once and
-# the rest wait their turn.
-_photo_decoding = anyio.CapacityLimiter(2)
+# A small file can decode to hundreds of megabytes, and the smallest hosts have 512 MB in
+# all. One photo is decoded at a time and the rest wait their turn.
+_photo_decoding = anyio.CapacityLimiter(1)
 
 
 async def _read_upload(photo: UploadFile) -> PhotoMetadata:
