@@ -1,5 +1,7 @@
 # Hilal Proof
 
+**Try it: <https://hilalproof.onrender.com>**
+
 Hilal Proof checks a claimed sighting of the new crescent moon. Upload a photo, confirm
 when and where it was taken, and it tells you whether the moon could have been seen at
 that time and place: **consistent**, **impossible** or **inconclusive**, with the reasons
