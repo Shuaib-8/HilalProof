@@ -58,7 +58,7 @@ export function Confirm({
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <img
           src={inspection.preview_data_url}
           alt="The photo you uploaded"
@@ -66,7 +66,7 @@ export function Confirm({
         />
 
         <div className="space-y-6">
-          <fieldset disabled={busy} className="panel space-y-4">
+          <fieldset disabled={busy} className="panel min-w-0 space-y-4">
             <legend className="sr-only">When the photo was taken</legend>
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-medium">When</h2>
@@ -103,7 +103,7 @@ export function Confirm({
             </div>
           </fieldset>
 
-          <fieldset disabled={busy} className="panel space-y-4">
+          <fieldset disabled={busy} className="panel min-w-0 space-y-4">
             <legend className="sr-only">Where the photo was taken</legend>
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-medium">Where</h2>
@@ -126,7 +126,7 @@ export function Confirm({
                   inputMode="decimal"
                   value={draft.latitude}
                   onChange={(event) => onChange({ latitude: event.target.value, placeLabel: null })}
-                  placeholder="51.5072"
+                  placeholder="e.g. 51.5072"
                   className="field w-full"
                 />
               </label>
@@ -138,7 +138,7 @@ export function Confirm({
                   onChange={(event) =>
                     onChange({ longitude: event.target.value, placeLabel: null })
                   }
-                  placeholder="-0.1276"
+                  placeholder="e.g. -0.1276"
                   className="field w-full"
                 />
               </label>

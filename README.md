@@ -9,6 +9,13 @@ It is evidence for a sighting committee to weigh, not a ruling on when a month b
 checks the sky, not the picture, so it cannot tell whether a photo was edited or staged.
 Photos are read in memory and discarded; nothing about a sighting is stored.
 
+| Confirm the time and place | Verdict |
+|---|---|
+| ![The confirm screen, with the time and place read from a photo](docs/screenshots/desktop-2-confirm.png) | ![A verdict of impossible, for a claim made the day before the new moon](docs/screenshots/desktop-6-impossible.png) |
+
+More screens, at desktop and phone widths, are in [`docs/screenshots/`](docs/screenshots/).
+The photo in them is a drawing made for testing, not a real sighting.
+
 ## How it decides
 
 1. A claim in the three days before a new moon is impossible: the new crescent does not
