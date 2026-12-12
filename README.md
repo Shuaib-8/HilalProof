@@ -9,12 +9,13 @@ It is evidence for a sighting committee to weigh, not a ruling on when a month b
 checks the sky, not the picture, so it cannot tell whether a photo was edited or staged.
 Photos are read in memory and discarded; nothing about a sighting is stored.
 
-| Confirm the time and place | Verdict |
+| Three samples to try | A verdict, with the sky at that moment |
 |---|---|
-| ![The confirm screen, with the time and place read from a photo](docs/screenshots/desktop-2-confirm.png) | ![A verdict of impossible, for a claim made the day before the new moon](docs/screenshots/desktop-6-impossible.png) |
+| ![The landing screen, with a photo upload and three samples](docs/screenshots/desktop-1-landing.png) | ![A consistent verdict for a thin crescent photographed in Kazakhstan](docs/screenshots/desktop-7-sample.png) |
 
 More screens, at desktop and phone widths, are in [`docs/screenshots/`](docs/screenshots/).
-The photo in them is a drawing made for testing, not a real sighting.
+Numbers 2 to 6 use a drawing made for testing. The sample photos are real, from Wikimedia
+Commons under CC BY-SA 4.0, and each verdict screen names the photographer.
 
 ## How it decides
 
@@ -49,6 +50,11 @@ Then open <http://localhost:8000>.
   does.
 - Put it behind HTTPS. A managed host does this for you; on your own server use a reverse
   proxy such as Caddy.
+
+## Add a sample
+
+Put a photo in `backend/src/hilalproof/samples/data/` and an entry in `samples.json` beside
+it. No code changes. The tests check that each sample gets the verdict its entry declares.
 
 ## Develop
 
