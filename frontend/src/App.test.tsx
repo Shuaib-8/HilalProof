@@ -154,3 +154,35 @@ test('a file the service cannot read shows its message and stays on landing', as
   )
   expect(screen.getByText('Choose a photo')).toBeDefined()
 })
+
+test.each(['the Search button', 'the Enter key'])(
+  'searching for a place with %s does not submit the sighting',
+  async (how) => {
+    const requested: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: Request | string): Promise<Response> => {
+        const url = typeof input === 'string' ? input : input.url
+        requested.push(new URL(url).pathname)
+        const body = url.includes('geocoding')
+          ? { results: [{ name: 'London', country: 'United Kingdom', latitude: 51.5, longitude: -0.1 }] }
+          : withoutMetadata
+        return new Response(JSON.stringify(body), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }),
+    )
+    render(<App />)
+
+    await upload()
+    const query = await screen.findByLabelText('Town or city')
+    await userEvent.type(query, how === 'the Enter key' ? 'London{Enter}' : 'London')
+    if (how === 'the Search button') {
+      await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    }
+    await userEvent.click(await screen.findByRole('button', { name: 'London, United Kingdom' }))
+
+    expect(requested).toEqual(['/api/inspect', '/v1/search'])
+    expect((screen.getByLabelText('Latitude') as HTMLInputElement).value).toBe('51.5')
+  },
+)

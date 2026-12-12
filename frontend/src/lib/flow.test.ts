@@ -136,3 +136,9 @@ test('a photo with no time leaves the time empty', () => {
 
   expect(draft.localTime).toBe('')
 })
+
+test('the draft cannot change while a verdict is on its way', () => {
+  const checking = flowReducer(confirmState(), { type: 'verdictStarted' })
+
+  expect(flowReducer(checking, { type: 'draftChanged', changes: { latitude: '10' } })).toBe(checking)
+})

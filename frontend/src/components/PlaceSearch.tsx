@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent, ReactElement } from 'react'
+import type { KeyboardEvent, ReactElement } from 'react'
 import { describePlace, searchPlaces } from '../lib/geocoding.ts'
 import type { PlaceMatch } from '../lib/geocoding.ts'
 
@@ -23,8 +23,7 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<SearchStatus>({ kind: 'idle' })
 
-  async function search(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault()
+  async function search(): Promise<void> {
     const name = query.trim()
     if (name === '') return
     setStatus({ kind: 'searching' })
@@ -38,6 +37,13 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
     } catch {
       setStatus({ kind: 'message', text: SEARCH_FAILED })
     }
+  }
+
+  // Enter in this box looks up the place. Left alone it would submit the form around it.
+  function searchOnEnter(event: KeyboardEvent<HTMLInputElement>): void {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    void search()
   }
 
   function locate(): void {
@@ -56,7 +62,7 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
 
   return (
     <div className="space-y-3">
-      <form onSubmit={(event) => void search(event)} className="flex flex-wrap gap-2">
+      <div role="search" className="flex flex-wrap gap-2">
         <label className="sr-only" htmlFor="place-query">
           Town or city
         </label>
@@ -65,16 +71,22 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={searchOnEnter}
           placeholder="Town or city"
           className="field min-w-0 flex-1"
         />
-        <button type="submit" className="button-quiet" disabled={status.kind === 'searching'}>
+        <button
+          type="button"
+          className="button-quiet"
+          onClick={() => void search()}
+          disabled={status.kind === 'searching'}
+        >
           {status.kind === 'searching' ? 'Searching…' : 'Search'}
         </button>
         <button type="button" className="button-quiet" onClick={locate}>
           Use my location
         </button>
-      </form>
+      </div>
 
       {status.kind === 'message' && (
         <p role="status" className="text-sm text-amber-200">

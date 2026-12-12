@@ -2,7 +2,7 @@
 
 import warnings
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 from io import BytesIO
 from typing import Any, Literal
 
@@ -18,6 +18,11 @@ register_heif_opener()
 # declared size is checked before any pixel is read.
 MAX_PIXELS = 50_000_000
 PREVIEW_MAX_SIDE = 1600
+# Pillow tries every format it knows unless told otherwise, and some of those hand the
+# file to an outside program through a temporary file on disk.
+ACCEPTED_FORMATS = ("JPEG", "PNG", "HEIF")
+# About a metre. The self-reported check compares coordinates at this same precision.
+COORDINATE_DECIMALS = 5
 
 TimeSource = Literal["photo_utc_offset", "zone_of_coordinates", "gps_time_stamp"]
 
@@ -81,9 +86,9 @@ def _utc_offset(details: dict[int, Any]) -> timezone | None:
         return None
     try:
         offset = timedelta(hours=int(raw[1:3]), minutes=int(raw[4:6]))
+        return timezone(-offset if raw[0] == "-" else offset)
     except ValueError:
         return None
-    return timezone(-offset if raw[0] == "-" else offset)
 
 
 def _coordinate(values: Any, reference: Any, negative_reference: str) -> float | None:
@@ -102,17 +107,28 @@ def _place(gps: dict[int, Any]) -> Place | None:
         return None
     if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
         return None
-    return Place(latitude=round(latitude, 5), longitude=round(longitude, 5))
+    return Place(
+        latitude=round(latitude, COORDINATE_DECIMALS),
+        longitude=round(longitude, COORDINATE_DECIMALS),
+    )
 
 
 def _gps_time(gps: dict[int, Any]) -> datetime | None:
     date = _text(gps.get(_GPS_DATE_STAMP))
     try:
         hours, minutes, seconds = (float(part) for part in gps.get(_GPS_TIME_STAMP) or ())
-        day = datetime.strptime(date or "", "%Y:%m:%d")
-    except (TypeError, ValueError, ZeroDivisionError):
+        day = datetime.strptime(date or "", "%Y:%m:%d").replace(tzinfo=UTC)
+        return day + timedelta(hours=hours, minutes=minutes, seconds=seconds)
+    except (TypeError, ValueError, ZeroDivisionError, OverflowError):
         return None
-    return day.replace(tzinfo=UTC) + timedelta(hours=hours, minutes=minutes, seconds=seconds)
+
+
+def _in_utc(local_time: datetime, zone: tzinfo) -> datetime | None:
+    """None when the conversion leaves the calendar, as a camera's blank year 1 date can."""
+    try:
+        return local_time.replace(tzinfo=zone).astimezone(UTC)
+    except OverflowError:
+        return None
 
 
 def _resolve_time(
@@ -127,17 +143,22 @@ def _resolve_time(
     be minutes older than the moment the shutter fired.
     """
     if local_time is not None and offset is not None:
-        return local_time.replace(tzinfo=offset).astimezone(UTC), "photo_utc_offset"
+        captured_at = _in_utc(local_time, offset)
+        if captured_at is not None:
+            return captured_at, "photo_utc_offset"
     if local_time is not None and place is not None:
-        return local_time.replace(tzinfo=time_zone(place)).astimezone(UTC), "zone_of_coordinates"
+        captured_at = _in_utc(local_time, time_zone(place))
+        if captured_at is not None:
+            return captured_at, "zone_of_coordinates"
     if gps_time is not None:
         return gps_time, "gps_time_stamp"
     return None, None
 
 
 def _preview(image: Image.Image) -> bytes:
+    # Shrunk before it is turned upright, so turning it does not copy the full-size image.
+    image.thumbnail((PREVIEW_MAX_SIDE, PREVIEW_MAX_SIDE))
     upright = ImageOps.exif_transpose(image)
-    upright.thumbnail((PREVIEW_MAX_SIDE, PREVIEW_MAX_SIDE))
     buffer = BytesIO()
     # Saving a fresh RGB copy drops the original metadata, so the preview carries none.
     upright.convert("RGB").save(buffer, format="JPEG", quality=82)
@@ -149,7 +170,7 @@ def read_photo(data: bytes) -> PhotoMetadata:
         with warnings.catch_warnings():
             # Pillow warns about large images; the explicit pixel check below decides.
             warnings.simplefilter("ignore", Image.DecompressionBombWarning)
-            image = Image.open(BytesIO(data))
+            image = Image.open(BytesIO(data), formats=ACCEPTED_FORMATS)
     except Image.DecompressionBombError as error:
         raise PhotoTooLarge from error
     except (UnidentifiedImageError, OSError, ValueError) as error:

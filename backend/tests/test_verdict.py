@@ -185,3 +185,18 @@ def test_the_self_reported_flag_passes_through_unchanged() -> None:
     assert judge(when=CLAIMED, place=LONDON, self_reported=True).self_reported is True
     assert judge(when=CLAIMED, place=LONDON, self_reported=False).self_reported is False
     assert judge(when=None, place=None, self_reported=True).self_reported is True
+
+
+def test_an_older_moon_just_under_the_horizon_is_not_described_as_above_it() -> None:
+    verdict, reasons = decide(facts(moon_age_hours=120.0, moon_altitude=-0.5))
+
+    assert verdict == "consistent"
+    assert "at the horizon" in reasons[0].text
+
+
+def test_each_gate_at_its_exact_threshold() -> None:
+    assert decide(facts(hours_until_next_new_moon=72.0))[0] == "impossible"
+    assert decide(facts(moon_altitude=-1.0))[0] == "consistent"
+    assert decide(facts(separation=7.0))[0] == "consistent"
+    # At exactly three days the visibility grade still decides.
+    assert decide(facts(moon_age_hours=72.0, grade="D"))[0] == "inconclusive"

@@ -78,11 +78,11 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case 'inspectFailed':
       return { screen: 'landing', busy: false, error: action.message }
     case 'draftChanged':
-      return state.screen === 'confirm'
+      // Locked while a check runs, so the verdict always belongs to the values shown with it.
+      return state.screen === 'confirm' && !state.busy
         ? { ...state, draft: { ...state.draft, ...action.changes }, error: null }
         : state
     case 'verdictStarted':
-      // A second submit while the first is still running changes nothing.
       return state.screen === 'confirm' && !state.busy ? { ...state, busy: true, error: null } : state
     case 'verdictSucceeded':
       return state.screen === 'confirm'

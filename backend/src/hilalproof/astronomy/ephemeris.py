@@ -126,14 +126,12 @@ def moon_horizontal_parallax_rad(when: datetime) -> float:
     return math.asin(_EARTH_EQUATORIAL_RADIUS_KM / distance_km)
 
 
-def bright_limb_bearing_deg(when: datetime, place: Place) -> float:
+def bright_limb_bearing_deg(moon: SkyPosition, sun: SkyPosition) -> float:
     """Direction from the moon towards the sun on the sky, clockwise from straight up.
 
     The lit edge of a crescent faces the sun, so this is the tilt a drawing needs:
     90 means the lit edge points right (towards increasing azimuth), 180 straight down.
     """
-    moon = moon_position(when, place)
-    sun = sun_position(when, place)
     moon_alt = math.radians(moon.altitude_deg)
     sun_alt = math.radians(sun.altitude_deg)
     delta_azimuth = math.radians(sun.azimuth_deg - moon.azimuth_deg)

@@ -1,15 +1,22 @@
 """HTTP routes. Every route lives under /api so the same app can serve the front end at /."""
 
 import base64
-from datetime import UTC, datetime
+from datetime import MAXYEAR, MINYEAR, UTC, datetime
 from typing import Annotated
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import anyio
 from fastapi import APIRouter, Form, HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 
 from hilalproof.astronomy.ephemeris import Place
-from hilalproof.intake.metadata import PhotoMetadata, PhotoTooLarge, UnreadablePhoto, read_photo
+from hilalproof.intake.metadata import (
+    MAX_PIXELS,
+    PhotoMetadata,
+    PhotoTooLarge,
+    UnreadablePhoto,
+    read_photo,
+)
 from hilalproof.models import Health, InspectResponse, VerdictResponse
 from hilalproof.sighting import is_self_reported
 from hilalproof.verdict import judge
@@ -20,11 +27,15 @@ Latitude = Annotated[float | None, Form(ge=-90, le=90)]
 Longitude = Annotated[float | None, Form(ge=-180, le=180)]
 
 
+# A small file can decode to hundreds of megabytes, so only a few are decoded at once and
+# the rest wait their turn.
+_photo_decoding = anyio.CapacityLimiter(2)
+
+
 async def _read_upload(photo: UploadFile) -> PhotoMetadata:
     data = await photo.read()
     try:
-        # Decoding an image is CPU-bound, so it runs off the event loop.
-        return await run_in_threadpool(read_photo, data)
+        return await anyio.to_thread.run_sync(read_photo, data, limiter=_photo_decoding)
     except UnreadablePhoto as error:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -33,13 +44,20 @@ async def _read_upload(photo: UploadFile) -> PhotoMetadata:
     except PhotoTooLarge as error:
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE,
-            "This image has more than 50 megapixels. Please upload a smaller copy.",
+            f"This image has more than {MAX_PIXELS // 1_000_000} megapixels. "
+            "Please upload a smaller copy.",
         ) from error
 
 
 def _to_utc(local_time: datetime | None, time_zone: str | None) -> datetime | None:
     if local_time is None:
         return None
+    # Time zones and the search for nearby new moons both need dates either side of this one.
+    if local_time.year in (MINYEAR, MAXYEAR):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"The year {local_time.year} is outside the range that can be checked.",
+        )
     if local_time.tzinfo is not None:
         return local_time.astimezone(UTC)
     if time_zone is None:

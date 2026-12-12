@@ -1,5 +1,6 @@
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.intake.images import photo
@@ -110,3 +111,19 @@ def test_the_contract_document_lists_both_calls_and_the_sky_block(client: TestCl
     assert "/api/inspect" in document["paths"]
     assert "/api/verdict" in document["paths"]
     assert "sky" in document["components"]["schemas"]["Facts"]["properties"]
+
+
+@pytest.mark.parametrize("year", ["0001", "9999"])
+def test_a_year_at_the_edge_of_the_calendar_is_rejected(client: TestClient, year: str) -> None:
+    response = client.post(
+        "/api/verdict",
+        data={
+            "local_time": f"{year}-01-01T00:00:00",
+            "time_zone": "Asia/Tokyo",
+            "latitude": "51.5",
+            "longitude": "-0.1",
+        },
+    )
+
+    assert response.status_code == 422
+    assert "outside the range" in response.json()["detail"]

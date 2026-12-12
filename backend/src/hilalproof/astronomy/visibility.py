@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Literal
 
 from hilalproof.astronomy.ephemeris import (
+    EveningEvents,
     Place,
     evening_events,
     geocentric_altitude_deg,
@@ -67,10 +68,16 @@ def _yallop_q(when: datetime, place: Place) -> float:
     return (arc_of_vision - needed_arc_of_vision) / 10
 
 
-def yallop_visibility(when: datetime, place: Place) -> YallopVisibility | None:
+def yallop_visibility(
+    when: datetime, place: Place, events: EveningEvents | None = None
+) -> YallopVisibility | None:
     """Grade the evening nearest `when`. None when there is no evening crescent to grade:
-    the sun does not set, or the moon sets before it."""
-    events = evening_events(when, place)
+    the sun does not set, or the moon sets before it.
+
+    Pass `events` when the caller has already worked out that evening's sunset and moonset.
+    """
+    if events is None:
+        events = evening_events(when, place)
     if events.sunset is None or events.moonset is None or not events.moon_sets_after_sun:
         return None
 

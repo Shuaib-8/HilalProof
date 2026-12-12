@@ -1,8 +1,7 @@
 import type { FormEvent, ReactElement } from 'react'
 import { PlaceSearch } from '../components/PlaceSearch.tsx'
-import { checkDraft } from '../lib/draft.ts'
+import { checkDraft, pickPlace } from '../lib/draft.ts'
 import type { Draft, Upload } from '../lib/flow.ts'
-import { describePlace } from '../lib/geocoding.ts'
 import { formatInZone } from '../lib/time.ts'
 
 type ConfirmProps = {
@@ -15,7 +14,10 @@ type ConfirmProps = {
   onStartOver: () => void
 }
 
-const TIME_ZONES: string[] = Intl.supportedValuesOf('timeZone')
+// Built once: the list has several hundred entries and the screen re-renders on each keystroke.
+const TIME_ZONE_OPTIONS: ReactElement[] = Intl.supportedValuesOf('timeZone').map((zone) => (
+  <option key={zone} value={zone} />
+))
 
 function foundInPhoto(found: boolean): ReactElement {
   return found ? (
@@ -64,7 +66,7 @@ export function Confirm({
         />
 
         <div className="space-y-6">
-          <fieldset className="panel space-y-4">
+          <fieldset disabled={busy} className="panel space-y-4">
             <legend className="sr-only">When the photo was taken</legend>
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-medium">When</h2>
@@ -95,29 +97,20 @@ export function Confirm({
                   className="field w-full"
                 />
                 <datalist id="time-zones">
-                  {TIME_ZONES.map((zone) => (
-                    <option key={zone} value={zone} />
-                  ))}
+                  {TIME_ZONE_OPTIONS}
                 </datalist>
               </label>
             </div>
           </fieldset>
 
-          <fieldset className="panel space-y-4">
+          <fieldset disabled={busy} className="panel space-y-4">
             <legend className="sr-only">Where the photo was taken</legend>
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-medium">Where</h2>
               {foundInPhoto(inspection.latitude !== null)}
             </div>
             <PlaceSearch
-              onPick={(match) =>
-                onChange({
-                  latitude: String(match.latitude),
-                  longitude: String(match.longitude),
-                  placeLabel: describePlace(match),
-                  ...(match.timeZone === null ? {} : { timeZone: match.timeZone }),
-                })
-              }
+              onPick={(match) => onChange(pickPlace(draft, inspection, match))}
               onLocate={(latitude, longitude) =>
                 onChange({
                   latitude: latitude.toFixed(5),

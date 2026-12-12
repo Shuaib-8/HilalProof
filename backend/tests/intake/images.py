@@ -63,3 +63,16 @@ def png_header_declaring(width: int, height: int) -> bytes:
 
     header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IEND", b"")
+
+
+def photo_with_blank_gps_time() -> bytes:
+    """A photo whose GPS time is three 0/0 fractions, as some cameras write without a fix.
+
+    Pillow will not write such a value, so a recognisable one is written and blanked.
+    """
+    written = photo(gps_utc=("2027:02:07", (11.0, 13.0, 17.0)))
+    for order in "<>":
+        value = struct.pack(f"{order}6L", 11, 1, 13, 1, 17, 1)
+        if value in written:
+            return written.replace(value, bytes(len(value)))
+    raise AssertionError("the GPS time was not found in the photo")

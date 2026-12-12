@@ -84,11 +84,10 @@ def _age(hours: float) -> str:
 
 
 def gather_facts(when: datetime, place: Place) -> Facts:
-    """Compute everything a verdict needs for one time and place."""
     last_new_moon = previous_new_moon(when)
     upcoming_new_moon = next_new_moon(when)
     events = evening_events(when, place)
-    visibility = yallop_visibility(when, place)
+    visibility = yallop_visibility(when, place, events)
     sun = sun_position(when, place)
     moon = moon_position(when, place)
     return Facts(
@@ -109,7 +108,7 @@ def gather_facts(when: datetime, place: Place) -> Facts:
         sky=Sky(
             sun=SkyPoint(altitude_deg=sun.altitude_deg, azimuth_deg=sun.azimuth_deg),
             moon=SkyPoint(altitude_deg=moon.altitude_deg, azimuth_deg=moon.azimuth_deg),
-            bright_limb_bearing_deg=bright_limb_bearing_deg(when, place),
+            bright_limb_bearing_deg=bright_limb_bearing_deg(moon, sun),
             illuminated_fraction=moon_illuminated_fraction(when),
         ),
     )
@@ -149,10 +148,11 @@ def _deciding_reason(facts: Facts, zone: ZoneInfo) -> tuple[VerdictKind, Reason]
         )
 
     if facts.moon_age_hours > FIRST_VISIBILITY_WINDOW_HOURS:
+        height = "above" if moon.altitude_deg >= 0 else "at"
         return "consistent", Reason(
             code="well_past_new_moon",
             text=(
-                f"The moon was {_age(facts.moon_age_hours)} old and above the horizon, "
+                f"The moon was {_age(facts.moon_age_hours)} old and {height} the horizon, "
                 "well past the point where a crescent is hard to see."
             ),
         )

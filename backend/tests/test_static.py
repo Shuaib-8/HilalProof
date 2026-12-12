@@ -55,3 +55,7 @@ def test_without_a_built_site_only_the_api_is_served() -> None:
 
     assert client.get("/api/health").status_code == 200
     assert client.get("/").status_code == 404
+
+
+def test_a_null_byte_in_the_address_does_not_fail(site: TestClient) -> None:
+    assert site.get("/%00").status_code == 200

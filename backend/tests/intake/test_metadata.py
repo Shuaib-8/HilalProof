@@ -2,10 +2,10 @@ from datetime import UTC, datetime
 from io import BytesIO
 
 import pytest
-from PIL import Image
+from PIL import ExifTags, Image
 
 from hilalproof.intake.metadata import PhotoTooLarge, UnreadablePhoto, read_photo
-from tests.intake.images import photo, png_header_declaring
+from tests.intake.images import photo, photo_with_blank_gps_time, png_header_declaring
 
 LONDON = (51.5072, -0.1276)
 JAKARTA = (-6.2088, 106.8456)
@@ -117,3 +117,44 @@ def test_a_small_file_declaring_a_huge_image_is_refused_before_decoding() -> Non
 def test_a_file_that_is_not_an_image_is_unreadable() -> None:
     with pytest.raises(UnreadablePhoto):
         read_photo(b"this is a text file, not a photo")
+
+
+@pytest.mark.parametrize(
+    "malformed",
+    [
+        photo_with_blank_gps_time(),
+        photo(local_time="2027:02:07 17:30:00", utc_offset="+99:00"),
+        photo(local_time="0001:01:01 00:00:00", utc_offset="+05:00"),
+        photo(local_time="0001:01:01 00:00:00", latitude=35.68, longitude=139.69),
+    ],
+    ids=["blank GPS time", "impossible offset", "year 1 with offset", "year 1 with place"],
+)
+def test_a_malformed_time_is_treated_as_missing(malformed: bytes) -> None:
+    assert read_photo(malformed).captured_at_utc is None
+
+
+@pytest.mark.parametrize("image_format", ["GIF", "TIFF", "BMP"])
+def test_formats_other_than_jpeg_png_and_heic_are_unreadable(image_format: str) -> None:
+    buffer = BytesIO()
+    Image.new("RGB", (64, 48)).save(buffer, format=image_format)
+
+    with pytest.raises(UnreadablePhoto):
+        read_photo(buffer.getvalue())
+
+
+def test_a_postscript_file_is_refused_without_being_handed_to_ghostscript() -> None:
+    postscript = b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n%%EndComments\nshowpage\n"
+
+    with pytest.raises(UnreadablePhoto):
+        read_photo(postscript)
+
+
+def test_the_preview_of_a_sideways_photo_is_upright() -> None:
+    exif = Image.Exif()
+    exif[ExifTags.Base.Orientation] = 6
+    buffer = BytesIO()
+    Image.new("RGB", (3200, 2400)).save(buffer, format="JPEG", exif=exif)
+
+    preview = Image.open(BytesIO(read_photo(buffer.getvalue()).preview_jpeg))
+
+    assert preview.size == (1200, 1600)

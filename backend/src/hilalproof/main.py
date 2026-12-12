@@ -27,10 +27,10 @@ def _serve_site(app: FastAPI, static_dir: Path) -> None:
     async def site(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status.HTTP_404_NOT_FOUND)
-        requested = (root / path).resolve()
+        # A null byte cannot be part of any file name, and resolving one raises.
+        requested = (root / path.replace("\0", "")).resolve()
         if requested.is_file() and requested.is_relative_to(root):
             return FileResponse(requested)
-        # The front end is a single page, so any other address shows it.
         return FileResponse(index)
 
 

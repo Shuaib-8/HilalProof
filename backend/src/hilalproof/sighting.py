@@ -3,10 +3,7 @@
 from datetime import datetime
 
 from hilalproof.astronomy.ephemeris import Place
-from hilalproof.intake.metadata import PhotoMetadata
-
-# Coordinates are compared at the precision the metadata is reported at: about a metre.
-_COORDINATE_DECIMALS = 5
+from hilalproof.intake.metadata import COORDINATE_DECIMALS, PhotoMetadata
 
 
 def _same_moment(confirmed: datetime, from_photo: datetime | None) -> bool:
@@ -18,10 +15,10 @@ def _same_moment(confirmed: datetime, from_photo: datetime | None) -> bool:
 def _same_place(confirmed: Place, from_photo: Place | None) -> bool:
     return (
         from_photo is not None
-        and round(confirmed.latitude, _COORDINATE_DECIMALS)
-        == round(from_photo.latitude, _COORDINATE_DECIMALS)
-        and round(confirmed.longitude, _COORDINATE_DECIMALS)
-        == round(from_photo.longitude, _COORDINATE_DECIMALS)
+        and round(confirmed.latitude, COORDINATE_DECIMALS)
+        == round(from_photo.latitude, COORDINATE_DECIMALS)
+        and round(confirmed.longitude, COORDINATE_DECIMALS)
+        == round(from_photo.longitude, COORDINATE_DECIMALS)
     )
 
 

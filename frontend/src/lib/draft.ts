@@ -1,8 +1,10 @@
 /** Turns the confirm screen's text inputs into what the service is sent. */
 
-import type { ConfirmedSighting } from '../api/client.ts'
+import type { ConfirmedSighting, InspectResponse } from '../api/client.ts'
 import type { Draft } from './flow.ts'
-import { isKnownZone, localInputToUtc, withSeconds } from './time.ts'
+import { describePlace } from './geocoding.ts'
+import type { PlaceMatch } from './geocoding.ts'
+import { isKnownZone, localInputToUtc, utcToLocalInput, withSeconds } from './time.ts'
 
 export type DraftCheck = {
   /** The instant the entered time refers to, or null when no usable time is entered. */
@@ -57,5 +59,37 @@ export function toSighting(draft: Draft, photo: File | null): ConfirmedSighting 
     timeZone: check.instant === null ? null : draft.timeZone,
     latitude: hasPlace ? check.latitude : null,
     longitude: hasPlace ? check.longitude : null,
+  }
+}
+
+/**
+ * The draft changes for a place picked from search.
+ *
+ * The place brings its own time zone. When the photo itself fixed the instant and the
+ * visitor has not edited it, the clock time is rewritten in that zone so the instant stays
+ * put. Otherwise the clock time is what is known, and it is kept as local time there.
+ */
+export function pickPlace(
+  draft: Draft,
+  inspection: InspectResponse,
+  match: PlaceMatch,
+): Partial<Draft> {
+  const changes: Partial<Draft> = {
+    latitude: String(match.latitude),
+    longitude: String(match.longitude),
+    placeLabel: describePlace(match),
+  }
+  if (match.timeZone === null || !isKnownZone(match.timeZone)) return changes
+
+  const { instant } = checkDraft(draft)
+  const photoFixedInstant =
+    inspection.captured_at_utc !== null && inspection.time_source !== 'zone_of_coordinates'
+      ? Math.floor(Date.parse(inspection.captured_at_utc) / 1000)
+      : null
+  const unedited = instant !== null && instant.getTime() / 1000 === photoFixedInstant
+  return {
+    ...changes,
+    timeZone: match.timeZone,
+    ...(unedited ? { localTime: utcToLocalInput(instant, match.timeZone) } : {}),
   }
 }

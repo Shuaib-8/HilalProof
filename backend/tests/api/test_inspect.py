@@ -1,6 +1,7 @@
 import base64
 import os
 import tempfile
+from collections.abc import Iterator
 from io import BytesIO
 
 import pytest
@@ -81,3 +82,19 @@ def test_a_five_megabyte_upload_never_touches_the_disk(
 
     assert response.status_code == 200
     assert rolled_to_disk == []
+
+
+def test_an_oversize_upload_without_a_declared_length_is_rejected(client: TestClient) -> None:
+    def body() -> Iterator[bytes]:
+        yield b'--edge\r\nContent-Disposition: form-data; name="photo"; filename="big.jpg"\r\n\r\n'
+        for _ in range(27):
+            yield b"\x00" * (1024 * 1024)
+        yield b"\r\n--edge--\r\n"
+
+    response = client.post(
+        "/api/inspect",
+        content=body(),
+        headers={"content-type": "multipart/form-data; boundary=edge"},
+    )
+
+    assert response.status_code == 413

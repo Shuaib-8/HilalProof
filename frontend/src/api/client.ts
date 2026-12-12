@@ -29,7 +29,6 @@ export class ApiError extends Error {
   }
 }
 
-// The API is served from the same origin as the page, in development and in production.
 const client = createClient<paths>({
   baseUrl: window.location.origin,
   // Looked up on each call, not captured once, so a test can stand in for the network.

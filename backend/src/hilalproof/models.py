@@ -5,8 +5,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from hilalproof.astronomy.visibility import YallopGrade
+from hilalproof.intake.metadata import TimeSource
+
 VerdictKind = Literal["consistent", "impossible", "inconclusive"]
-YallopGrade = Literal["A", "B", "C", "D", "E", "F"]
 ReasonCode = Literal[
     "missing_time",
     "missing_place",
@@ -21,9 +23,6 @@ ReasonCode = Literal[
     "moon_age",
     "evening_times",
 ]
-
-
-TimeSource = Literal["photo_utc_offset", "zone_of_coordinates", "gps_time_stamp"]
 
 
 class Health(BaseModel):

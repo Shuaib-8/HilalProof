@@ -92,6 +92,7 @@ name = "hilalproof"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "anyio" },
     { name = "astronomy-engine" },
     { name = "fastapi" },
     { name = "pillow" },
@@ -111,6 +112,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anyio", specifier = ">=4.16.0" },
     { name = "astronomy-engine", specifier = ">=2.1.19" },
     { name = "fastapi", specifier = ">=0.168.0" },
     { name = "pillow", specifier = ">=13.0.0" },
