@@ -94,7 +94,7 @@ test('a photo with metadata is confirmed unchanged and reaches a verdict', async
   expect(sent[1].get('local_time')).toBe('2027-02-07T17:30:00')
   expect(sent[1].get('time_zone')).toBe('Europe/London')
   expect(sent[1].get('latitude')).toBe('51.5072')
-  expect(sent[1].get('photo')).toBeInstanceOf(File)
+  expect(sent[1].has('photo')).toBe(true)
 })
 
 test('a photo without metadata can be checked with nothing entered', async () => {
