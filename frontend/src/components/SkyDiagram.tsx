@@ -52,7 +52,7 @@ export function SkyDiagram({ facts }: { facts: Facts }): ReactElement {
         viewBox={`0 0 ${PANEL.width} ${PANEL.height}`}
         role="img"
         aria-label={`The western sky at the checked time. ${description}`}
-        className="w-full rounded-2xl border border-slate-800"
+        className="night-sky w-full rounded-2xl border border-slate-800"
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
