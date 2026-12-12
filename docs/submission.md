@@ -4,7 +4,7 @@ Track: Moonshot
 
 | Field | Answer |
 |---|---|
-| Live link | _to add once deployed_ |
+| Live link | <https://hilalproof.onrender.com> |
 | Demo video, 4 minutes or less | _to add once recorded_ |
 | Code | <https://github.com/Shuaib-8/HilalProof> |
 
