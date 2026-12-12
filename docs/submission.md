@@ -119,4 +119,4 @@ screen names the photographer and links to the original.
 The photo uploaded in the video is by Abdulmukith Ahmed, who
 [posted it on Facebook](https://www.facebook.com/story.php?story_fbid=10176834259135195&id=740850194)
 on 11 December 2026. Facebook removes a photo's time and place, so the ones checked in the
-video are our estimates: 17:02 GMT, in London EC1. _Permission to show it: to confirm._
+video are our estimates: 17:02 GMT, in London EC1.
