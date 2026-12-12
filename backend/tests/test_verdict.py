@@ -11,6 +11,7 @@ CLAIMED = datetime(2027, 2, 7, 17, 30, tzinfo=UTC)
 def facts(
     *,
     moon_altitude: float = 6.0,
+    sun_altitude: float = -4.0,
     moon_age_hours: float = 25.0,
     hours_until_next_new_moon: float = 680.0,
     separation: float = 12.0,
@@ -34,7 +35,7 @@ def facts(
         yallop_q=None if grade is None else 0.0,
         yallop_grade=grade,
         sky=Sky(
-            sun=SkyPoint(altitude_deg=-4.0, azimuth_deg=250.0),
+            sun=SkyPoint(altitude_deg=sun_altitude, azimuth_deg=250.0),
             moon=SkyPoint(altitude_deg=moon_altitude, azimuth_deg=240.0),
             bright_limb_bearing_deg=135.0,
             illuminated_fraction=0.01,
@@ -200,3 +201,28 @@ def test_each_gate_at_its_exact_threshold() -> None:
     assert decide(facts(separation=7.0))[0] == "consistent"
     # At exactly three days the visibility grade still decides.
     assert decide(facts(moon_age_hours=72.0, grade="D"))[0] == "inconclusive"
+
+
+def test_a_young_moon_claimed_in_daylight_is_inconclusive_whatever_the_evening_grade() -> None:
+    verdict, reasons = decide(facts(grade="A", sun_altitude=7.6))
+
+    assert verdict == "inconclusive"
+    assert reasons[0].code == "claimed_in_daylight"
+
+
+def test_a_young_moon_claimed_around_sunset_is_still_graded() -> None:
+    assert decide(facts(grade="A", sun_altitude=1.0))[0] == "consistent"
+
+
+def test_an_older_moon_may_be_claimed_in_daylight() -> None:
+    assert decide(facts(moon_age_hours=120.0, sun_altitude=30.0))[0] == "consistent"
+
+
+def test_a_london_morning_claim_is_not_judged_by_that_evenings_grade() -> None:
+    claimed = datetime(2027, 1, 9, 9, 17, tzinfo=UTC)
+
+    response = judge(when=claimed, place=LONDON, self_reported=False)
+
+    assert response.facts is not None
+    assert response.facts.yallop_grade == "A"
+    assert response.verdict == "inconclusive"

@@ -24,7 +24,9 @@ Commons under CC BY-SA 4.0, and each verdict screen names the photographer.
 2. A moon clearly below the horizon at the claimed time is impossible.
 3. A moon less than 7 degrees from the sun is impossible: no crescent forms that close.
 4. A moon more than three days old and above the horizon is consistent.
-5. A younger moon is graded by Yallop's criterion (HM Nautical Almanac Office Technical
+5. A younger moon claimed in daylight is inconclusive: a crescent that thin is normally seen
+   after sunset.
+6. Any other young moon is graded by Yallop's criterion (HM Nautical Almanac Office Technical
    Note 69, 1997). Grades A to C are consistent. Grades D to F are inconclusive, because a
    camera can record a crescent the eye cannot see.
 

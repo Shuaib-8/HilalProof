@@ -32,6 +32,9 @@ FIRST_VISIBILITY_WINDOW_HOURS = 72.0
 # The moon's centre must be clearly below the horizon before a claim is ruled out, to
 # allow for the moon's own half-degree width, unusual refraction and a raised viewpoint.
 BELOW_HORIZON_MARGIN_DEG = -1.0
+# The visibility grade describes dusk, so it says nothing about a claim made in daylight.
+# One degree keeps the minutes around sunset, when a claim's clock may be slightly out.
+DAYLIGHT_SUN_ALTITUDE_DEG = 1.0
 
 _PLAUSIBLE_GRADES = {"A", "B", "C"}
 _GRADE_MEANINGS = {
@@ -147,6 +150,17 @@ def _deciding_reason(facts: Facts, zone: ZoneInfo) -> tuple[VerdictKind, Reason]
                 "There was no evening crescent to look for at this place: the moon set "
                 "before the sun, or the sun did not set. A daytime sighting of a moon "
                 "this young cannot be confirmed from geometry alone."
+            ),
+        )
+
+    if facts.sky.sun.altitude_deg > DAYLIGHT_SUN_ALTITUDE_DEG:
+        return "inconclusive", Reason(
+            code="claimed_in_daylight",
+            text=(
+                f"The sun was up, {facts.sky.sun.altitude_deg:.1f} degrees above the "
+                f"horizon, and the moon was only {_age(facts.moon_age_hours)} old. A crescent "
+                "this young is normally seen after sunset, so this daylight claim cannot be "
+                "confirmed."
             ),
         )
 

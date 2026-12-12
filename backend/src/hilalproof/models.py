@@ -20,6 +20,7 @@ ReasonCode = Literal[
     "visibility_plausible",
     "visibility_marginal",
     "moon_set_before_sun",
+    "claimed_in_daylight",
     "moon_position",
     "moon_age",
     "evening_times",

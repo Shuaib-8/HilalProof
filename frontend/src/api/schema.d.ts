@@ -252,7 +252,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "missing_time" | "missing_place" | "before_new_moon" | "moon_below_horizon" | "too_close_to_sun" | "well_past_new_moon" | "visibility_plausible" | "visibility_marginal" | "moon_set_before_sun" | "moon_position" | "moon_age" | "evening_times";
+            code: "missing_time" | "missing_place" | "before_new_moon" | "moon_below_horizon" | "too_close_to_sun" | "well_past_new_moon" | "visibility_plausible" | "visibility_marginal" | "moon_set_before_sun" | "claimed_in_daylight" | "moon_position" | "moon_age" | "evening_times";
             /** Text */
             text: string;
         };
