@@ -10,6 +10,8 @@ possible at its stated time and place.
 - `frontend/` — TypeScript, React, Vite, Tailwind. Displays what the API returns and
   computes no astronomy.
 - `docs/plans/` — the product and implementation plan.
+- `docs/solutions/` — lessons from problems already solved here, one file each. Search it
+  before debugging, or before changing how the app is checked or deployed.
 
 ## Commands
 
