@@ -73,7 +73,7 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={searchOnEnter}
           placeholder="Town or city"
-          className="field min-w-0 flex-1"
+          className="field min-w-0 basis-full sm:flex-1 sm:basis-0"
         />
         <button
           type="button"
@@ -104,7 +104,7 @@ export function PlaceSearch({ onPick, onLocate }: PlaceSearchProps): ReactElemen
             <li key={`${match.latitude},${match.longitude}`}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left text-sm hover:bg-slate-800 focus-visible:bg-slate-800"
+                className="min-h-11 w-full px-3 py-2 text-left text-sm hover:bg-slate-800 focus-visible:bg-slate-800"
                 onClick={() => {
                   setStatus({ kind: 'idle' })
                   onPick(match)

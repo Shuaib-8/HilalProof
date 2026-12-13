@@ -20,12 +20,25 @@ type OpenMeteoResult = {
 
 const ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search'
 
-/** Up to five matches for a place name. Rejects when the service cannot be reached. */
+/** How long to wait for the service. It has been seen to accept a request and never answer. */
+export const SEARCH_TIMEOUT_MS = 8000
+
+/**
+ * Up to five matches for a place name. Rejects when the service cannot be reached or does
+ * not answer in time.
+ */
 export async function searchPlaces(name: string): Promise<PlaceMatch[]> {
   const query = new URLSearchParams({ name, count: '5', language: 'en', format: 'json' })
-  const response = await fetch(`${ENDPOINT}?${query}`)
-  if (!response.ok) throw new Error(`Place search failed with status ${response.status}`)
-  const body = (await response.json()) as { results?: OpenMeteoResult[] }
+  const patience = new AbortController()
+  const timer = setTimeout(() => patience.abort(), SEARCH_TIMEOUT_MS)
+  let body: { results?: OpenMeteoResult[] }
+  try {
+    const response = await fetch(`${ENDPOINT}?${query}`, { signal: patience.signal })
+    if (!response.ok) throw new Error(`Place search failed with status ${response.status}`)
+    body = (await response.json()) as { results?: OpenMeteoResult[] }
+  } finally {
+    clearTimeout(timer)
+  }
   return (body.results ?? []).map((result) => ({
     name: result.name,
     region: result.admin1 ?? null,

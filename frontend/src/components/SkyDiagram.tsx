@@ -24,13 +24,13 @@ type BodyLabelProps = { name: string; point: PanelPoint; above: boolean }
 function BodyLabel({ name, point, above }: BodyLabelProps): ReactElement {
   const text = point.offPanel ? `${name} (outside this view)` : name
   // Kept far enough from the sides for the whole label to show.
-  const halfWidth = text.length * 2.8
+  const halfWidth = text.length * 3.9
   return (
     <text
       x={Math.min(Math.max(point.x, halfWidth), PANEL.width - halfWidth)}
-      y={point.y + (above ? -14 : 20)}
+      y={point.y + (above ? -13 : 24)}
       textAnchor="middle"
-      className="fill-slate-100 text-[10px] font-medium"
+      className="fill-slate-100 text-[14px] font-medium"
     >
       {text}
     </text>
@@ -88,7 +88,7 @@ export function SkyDiagram({ facts }: { facts: Facts }): ReactElement {
               x={azimuthToX(azimuth)}
               y={PANEL.height - 4}
               textAnchor="middle"
-              className="fill-slate-400 text-[9px]"
+              className="fill-slate-400 text-[13px]"
             >
               {label}
             </text>

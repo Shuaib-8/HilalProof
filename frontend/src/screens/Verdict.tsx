@@ -51,6 +51,9 @@ export function Verdict({
           {headline.word}
         </h1>
         <p className="text-lg text-slate-300">{headline.gloss}</p>
+        <p className="text-slate-400">
+          This checks the sky, not the photo. It is evidence, not a ruling.
+        </p>
         {verdict.self_reported && (
           <p className="inline-block rounded-full bg-amber-300/10 px-3 py-1 text-sm text-amber-200">
             Self-reported: the time or place was entered by hand, not read from the photo.

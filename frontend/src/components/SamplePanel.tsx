@@ -7,6 +7,9 @@ function claimedTime({ claim }: Sample): string {
   return instant === null ? claim.local_time : formatInZone(instant, claim.time_zone)
 }
 
+// Padding makes the link tall enough to tap. The matching negative margin keeps the line where it was.
+const CREDIT_LINK = '-my-3 inline-block py-3 underline'
+
 /** What a sample claims, and where its photo came from. */
 export function SamplePanel({ sample }: { sample: Sample }): ReactElement {
   const { claim, provenance } = sample
@@ -31,11 +34,11 @@ export function SamplePanel({ sample }: { sample: Sample }): ReactElement {
         <dt className="text-slate-400">Photo by</dt>
         <dd>
           {provenance.author},{' '}
-          <a href={provenance.source_url} className="underline" target="_blank" rel="noreferrer">
+          <a href={provenance.source_url} className={CREDIT_LINK} target="_blank" rel="noreferrer">
             Wikimedia Commons
           </a>
           ,{' '}
-          <a href={provenance.licence_url} className="underline" target="_blank" rel="noreferrer">
+          <a href={provenance.licence_url} className={CREDIT_LINK} target="_blank" rel="noreferrer">
             {provenance.licence}
           </a>
           , {provenance.changes}
