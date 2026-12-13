@@ -44,8 +44,10 @@ was reported each month and what was possible.
 1. **Rate limiting.** Uploads are capped and one photo is decoded at a time, so a visitor who
    sends many large photos makes everyone else wait.
 2. **Error monitoring** that never records photos, places or times.
-3. **Our own place search, or a paid plan.** Open-Meteo's free service has usage limits, and
-   it receives the place names people type.
+3. **Our own place search, or a paid plan.** Open-Meteo's free service has been seen to
+   accept a search and never answer. The app now gives up after eight seconds and asks for
+   coordinates, but a visitor still cannot search by name while that lasts. It also has usage
+   limits, and it receives the place names people type.
 4. **Arabic, Urdu, Malay and Indonesian**, including right-to-left layout.
 5. **Accessibility check with real screen readers.** Only automated tests and keyboard-friendly
    markup have been done so far.
@@ -121,7 +123,13 @@ suggested order within each group.
 
 ## Tests and code
 
-- Cover the failure messages of place search and browser location.
+- Cover the messages shown on screen when place search or browser location fails. The time
+  limit on place search has its own test; the messages do not.
+- Find out why Render never receives this repository's commits. Deploys are started from CI
+  as a workaround; `docs/solutions/integration-issues/` has the details and says when the
+  workaround can go.
+- Keep the browser check scripts in the repository. They live outside it today, and
+  `docs/solutions/workflow-issues/` describes what they must do.
 - Cover the limits of the self-reported check: five decimal places and whole seconds.
 - Replace the true/false argument of `geocentric_altitude_deg` with separate sun and moon
   functions.

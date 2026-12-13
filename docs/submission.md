@@ -30,22 +30,28 @@ built yet.
 
 ## AI tools used
 
-- Claude Code, with the Compound Engineering plugin, for planning, code, tests and review.
+- Claude Code, with the Compound Engineering plugin, for planning, code, tests, review and
+  the hosting setup.
+- The Impeccable plugin for Claude Code, for a design audit of the finished front end.
 - Perplexity, for early research on the idea and the visibility criteria.
 
 No AI model runs inside the app. Every verdict comes from calculation.
 
 ## Demo outline
 
+The three slides in [`slides/`](slides/) open and close the video. Everything between them
+is the live site.
+
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | The landing screen | Why forwarded crescent photos cause confusion, and who has to judge them |
-| 0:30 | The Kazakhstan sample | A real crescent so thin that the photographer says only the camera caught it. They put the moon 2°40′ up; the app works out 2.5°, so the claim holds |
-| 1:15 | The Finland sample | The same check on a date we made up, before the new moon. It is caught, and the diagram shows the moon below the horizon |
-| 2:00 | Upload a photo of your own | The time and place come from the photo, you confirm them, and the verdict follows |
-| 3:00 | The forwarded photo sample | With the location removed it says so, and does not guess |
-| 3:25 | The three statements at the foot of the page | What it does not do: rule on the month, or detect edited photos |
-| 3:40 | Back to the landing screen | The shared record this could become |
+| 0:00 | Slide 1, the problem | Why forwarded crescent photos cause confusion, and who has to judge them |
+| 0:25 | The Kazakhstan sample | A real crescent so thin that the photographer says only the camera caught it. They put the moon 2°40′ up; the app works out 2.5°, so the claim holds |
+| 1:05 | The Finland sample | The same check on a date we made up, before the new moon. It is caught, and the diagram shows the moon below the horizon |
+| 1:45 | Upload the London photo, `img/rajab-2026-sighting-ex.jpg` | It came from Facebook, which strips the time and place, so the ones in the file are our estimates. Confirm them and read the verdict: consistent, grade A |
+| 2:45 | The forwarded photo sample | With the location removed it says so, and does not guess |
+| 3:05 | The line under the verdict, and the three statements at the foot of the page | What it does not do: rule on the month, or detect edited photos |
+| 3:15 | Slide 2, why you can trust the answer | Every verdict is a calculation, checked against the US Naval Observatory and Yallop's criterion. No AI model inside |
+| 3:35 | Slide 3, the larger idea | The shared record this could become, and that it is not built yet. Name the photographer of the London photo |
 
 ## Points the video must land
 
@@ -73,9 +79,9 @@ so the points are grouped that way.
 - [ ] Show all three answers on screen: consistent (Kazakhstan), impossible (Finland),
       inconclusive (the forwarded photo).
 - [ ] Show a real upload from start to finish on the live link, with the address bar
-      visible. Use a photo straight from your phone, because one sent through a messaging
-      app has usually lost its time and place.
-- [ ] Show the app reading the time and place from the photo, and you confirming them.
+      visible. The upload is the London photo in `img/rajab-2026-sighting-ex.jpg`.
+- [ ] Show the app reading the time and place from the file, and you confirming them. Say
+      that they are our estimates, because Facebook removed the photographer's own.
 - [ ] On the Kazakhstan sample, point at the two numbers: the photographer put the moon
       2°40′ up, and the app works out 2.5°.
 
@@ -101,6 +107,8 @@ so the points are grouped that way.
 - [ ] It does not look for the moon in the picture. It checks the claimed time and place.
 - [ ] When it cannot tell, it says inconclusive and does not guess.
 - [ ] It keeps nothing: no photo, place or time is stored after it answers.
+- [ ] Point at the line under every verdict: "This checks the sky, not the photo. It is
+      evidence, not a ruling."
 
 **Before recording**
 
@@ -108,8 +116,12 @@ so the points are grouped that way.
 - Record at a window size where a verdict screen needs little scrolling.
 - Keep it under 4 minutes. If a take runs long, cut the walk back to the landing screen
   and say the closing line over the three statements.
+- Try one place search in your own browser first. The lookup service has failed to answer
+  at times. If it does, the app says so after eight seconds; type coordinates instead.
+- Choose dark or light mode before you start and stay in it.
 - The video is the one thing that can be redone after a mistake. The live link cannot
-  change after the deadline.
+  change after the deadline, and every merge to `main` now deploys, so merge nothing once
+  the submission is in.
 
 ## Photo credits
 
@@ -119,4 +131,6 @@ screen names the photographer and links to the original.
 The photo uploaded in the video is by Abdulmukith Ahmed, who
 [posted it on Facebook](https://www.facebook.com/story.php?story_fbid=10176834259135195&id=740850194)
 on 11 December 2026. Facebook removes a photo's time and place, so the ones checked in the
-video are our estimates: 17:02 GMT, in London EC1.
+video are our estimates: 17:02 GMT, in London EC1. The copy in
+[`img/rajab-2026-sighting-ex.jpg`](../img/rajab-2026-sighting-ex.jpg) carries those estimates
+inside the file. For that claim the app answers consistent, Yallop grade A (q = 1.101).

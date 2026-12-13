@@ -16,8 +16,17 @@ Photos are read in memory and discarded; nothing about a sighting is stored.
 | ![The landing screen, with a photo upload and three samples](docs/screenshots/desktop-1-landing.png) | ![A consistent verdict for a thin crescent photographed in Kazakhstan](docs/screenshots/desktop-7-sample.png) |
 
 More screens, at desktop and phone widths, are in [`docs/screenshots/`](docs/screenshots/).
-Numbers 2 to 6 use a drawing made for testing. The sample photos are real, from Wikimedia
-Commons under CC BY-SA 4.0, and each verdict screen names the photographer.
+Numbers 2 to 6 and the light-mode ones use a drawing made for testing. The sample photos are
+real, from Wikimedia Commons under CC BY-SA 4.0, and each verdict screen names the
+photographer.
+
+The page is dark by default. A button at the top right switches it to light, and the choice
+is remembered on that device. The name at the top left goes back to the start from any
+screen.
+
+| Light mode | On a phone |
+|---|---|
+| ![A consistent verdict in light mode](docs/screenshots/desktop-light-3-verdict.png) | <img src="docs/screenshots/phone-2-confirm.png" width="260" alt="The confirm screen on a phone, with the time and place read from the photo"> |
 
 ## How it decides
 
@@ -62,7 +71,8 @@ this repository and apply it. Render builds the Dockerfile and serves it over HT
 
 Later deploys are started by the `deploy` job in `.github/workflows/ci.yml`, once the checks
 pass on `main`. It calls the service's deploy hook, whose address is kept in the repository
-secret `RENDER_DEPLOY_HOOK_URL` (Render > service > Settings > Deploy Hook).
+secret `RENDER_DEPLOY_HOOK_URL` (Render > service > Settings > Deploy Hook). A merge reaches
+the live site in about a minute, so every merge to `main` is a release.
 
 The app fits a 512 MB plan: one photo is decoded at a time, and the largest accepted photos
 peak at about 420 MB.
@@ -91,3 +101,13 @@ cd frontend && npm test && npm run lint && npm run typecheck && npm run build
 The front end's API types in `frontend/src/api/schema.d.ts` are generated from the
 backend's models. After changing `backend/src/hilalproof/models.py` or a route, run
 `npm run generate:api` in `frontend/` and commit the result.
+
+## More in this repository
+
+- [`BACKLOG.md`](BACKLOG.md): what was left out, including the findings of a design audit.
+- [`docs/submission.md`](docs/submission.md): the BuildGood submission notes and the outline
+  of the demo video.
+- [`docs/slides/`](docs/slides/): three slides for the demo, as PowerPoint, HTML and pictures.
+- [`docs/solutions/`](docs/solutions/): lessons from problems already solved here.
+- [`docs/plans/`](docs/plans/): the plan the first version was built from. It is a record of
+  that weekend and is not kept up to date.
