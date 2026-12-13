@@ -50,6 +50,75 @@ was reported each month and what was possible.
 5. **Accessibility check with real screen readers.** Only automated tests and keyboard-friendly
    markup have been done so far.
 
+## From the design audit
+
+A design review of the live site on 13 December 2026 scored it 24 out of 40 on the ten
+standard usability heuristics. Its summary: the content is specific to this product, and the
+visual shell is a generic dark layout. Five quick fixes were made then. These remain, in
+suggested order within each group.
+
+**Getting around and passing the result on**
+
+1. **The Back button and refresh.** The phone's Back button leaves the site, and a refresh
+   loses the photo and everything typed. Give each screen a history entry.
+2. **Copy or print a verdict.** A plain-text summary with the verdict, deciding reason, time,
+   place and the "evidence, not a ruling" line. See "Share a verdict" above.
+3. **Check another photo from the top of the verdict.** Today the only way on is "Start over"
+   at the foot of a long page. Also accept a dropped or pasted photo on the landing screen.
+4. **One meaning for the main button.** After a real verdict it is "Edit time or place", and
+   after a sample it is "Check your own photo".
+
+**Mistakes the form allows**
+
+1. **"Use my location" on someone else's photo.** It fills in the viewer's own position and
+   says nothing about that. It also leaves the time zone unchanged, so the time and place can
+   disagree. Rename it, and set the zone from the coordinates.
+2. **The date reads month-first in some browsers.** "02/07/2027" sits above a summary that
+   says 7 February. Use separate date and time inputs without seconds.
+3. **Time zone typed as "Europe/London".** Derive it from the place and show it in words, with
+   a way to change it.
+4. **"Start over" has no undo** and sits beside the main button.
+5. **Coordinates.** A pair copied from a map cannot be pasted into one box, and the iPhone
+   number pad has no minus sign.
+6. **A photo with no time or place gets no guidance.** Say that messaging apps remove them and
+   that the sender's stated time and place should be entered.
+7. **Errors beside the field at fault**, not only in the summary panel, and tied to the input
+   for screen readers.
+
+**Words and numbers a lay reader will not follow**
+
+1. **Explain the Yallop grade and q** where they appear, and "Lit fraction" and "Sun to moon".
+2. **Moon age in days when it is long.** A claim before the new moon shows "688.4 hours".
+3. **One way to write a zone and an angle.** "GMT+6" and "GMT+06", "4.4°" and "4.4 degrees"
+   both appear.
+4. **Reword "Consistent".** In green, with "The moon was where this sighting says it was", it
+   can be read as "genuine". Consider "A crescent could have been seen at this time and place".
+
+**Layout and look**
+
+1. **Group the thirteen facts** under four headings, and keep each label beside its value on a
+   phone.
+2. **Make the sky diagram the centre of the verdict.** It is the one element no other product
+   has. Crop it to the band around the horizon, add altitude marks, and give it more room.
+3. **Fewer identical cards.** Every section is the same rounded bordered box, including the
+   single upload button. Let the diagram's dusk colours and horizon line set the page's look.
+4. **Sample verdicts lead with the credit panel.** Move the credit and licence below the facts.
+5. **A photo with no diagram fills the page**, pushing the reason below the fold.
+6. **Samples push the limits statements far down** the landing page on a phone.
+
+**Smaller points**
+
+- Show progress while uploading and while finding a location.
+- Follow the device's light or dark setting by default.
+- Describe the sample photos for screen readers.
+- Show two equal reasons as equals, not as one lead and one bullet.
+- Show the Open-Meteo note only when the search box is in use.
+- Give the title a neutral colour and a hover state; it is amber like the warning labels.
+- Name the light-mode colours by purpose. Today light mode redefines what the dark colour
+  names mean.
+- Check the contrast of placeholder text in dark mode. The review estimated 4.2 to 1, below
+  the 4.5 minimum, and it was not measured.
+
 ## Tests and code
 
 - Cover the failure messages of place search and browser location.
