@@ -10,4 +10,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    autoDeployTrigger: checksPass
+    # Deploy on every commit to main. Waiting for checks to pass never fired here: GitHub apps
+    # installed on the repo leave check suites queued, so Render never saw the checks finish.
+    # CI still runs on each pull request before it is merged.
+    autoDeployTrigger: commit

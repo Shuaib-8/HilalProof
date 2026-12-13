@@ -59,7 +59,7 @@ Then open <http://localhost:8000>.
 
 `render.yaml` describes the service. In the Render dashboard choose **New > Blueprint**, pick
 this repository and apply it. Render builds the Dockerfile, serves it over HTTPS and deploys
-again whenever `main` changes and its checks pass.
+again on every commit to `main`.
 
 The app fits a 512 MB plan: one photo is decoded at a time, and the largest accepted photos
 peak at about 420 MB.
