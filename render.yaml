@@ -10,7 +10,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    # Deploy on every commit to main. Waiting for checks to pass never fired here: GitHub apps
-    # installed on the repo leave check suites queued, so Render never saw the checks finish.
-    # CI still runs on each pull request before it is merged.
-    autoDeployTrigger: commit
+    # Deploys are started by the deploy job in .github/workflows/ci.yml, after the checks pass
+    # on main. Render's own auto-deploy is off: it never received this repository's commits, and
+    # if it started to, every merge would deploy twice.
+    autoDeployTrigger: "off"
