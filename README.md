@@ -58,8 +58,11 @@ Then open <http://localhost:8000>.
 ### On Render
 
 `render.yaml` describes the service. In the Render dashboard choose **New > Blueprint**, pick
-this repository and apply it. Render builds the Dockerfile, serves it over HTTPS and deploys
-again on every commit to `main`.
+this repository and apply it. Render builds the Dockerfile and serves it over HTTPS.
+
+Later deploys are started by the `deploy` job in `.github/workflows/ci.yml`, once the checks
+pass on `main`. It calls the service's deploy hook, whose address is kept in the repository
+secret `RENDER_DEPLOY_HOOK_URL` (Render > service > Settings > Deploy Hook).
 
 The app fits a 512 MB plan: one photo is decoded at a time, and the largest accepted photos
 peak at about 420 MB.

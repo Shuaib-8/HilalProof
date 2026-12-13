@@ -55,3 +55,22 @@ jobs:
       - run: npm run generate:api
         working-directory: frontend
       - run: git diff --exit-code -- frontend/src/api/schema.d.ts
+
+  deploy:
+    # Render does not hear about commits to this repository, so its own auto-deploy never
+    # starts. Once the checks pass on main, ask Render to deploy through the service's deploy
+    # hook. The hook's address is a secret: Render > service > Settings > Deploy Hook.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, contract]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Render to deploy this commit
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "The RENDER_DEPLOY_HOOK_URL secret is not set, so nothing was deployed." >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            "$RENDER_DEPLOY_HOOK_URL&ref=$GITHUB_SHA"
