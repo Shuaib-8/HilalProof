@@ -9,7 +9,7 @@ possible at its stated time and place.
   verdict. Serves the built front end in production.
 - `frontend/` — TypeScript, React, Vite, Tailwind. Displays what the API returns and
   computes no astronomy.
-- `docs/plans/` — the product and implementation plan.
+- `docs/plans/` — the plan the first version was built from. A record, not kept up to date.
 - `docs/solutions/` — lessons from problems already solved here, one file each. Search it
   before debugging, or before changing how the app is checked or deployed.
 
@@ -37,3 +37,6 @@ Front end, from `frontend/`:
   contents, coordinates or times.
 - User-facing text is plain and specific. The app presents evidence, not rulings, and
   never claims to detect forged or edited photos.
+- A merge to `main` is a release. Once the checks pass, the `deploy` job in
+  `.github/workflows/ci.yml` deploys that commit to the live site. After a merge, confirm the
+  job passed before calling a change live.
