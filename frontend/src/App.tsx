@@ -100,7 +100,7 @@ export default function App(): ReactElement {
           type="button"
           onClick={startOver}
           aria-label="Hilal Proof, back to the start"
-          className="flex cursor-pointer items-center gap-2 rounded text-sm font-medium tracking-wide text-amber-200"
+          className="flex min-h-11 cursor-pointer items-center gap-2 rounded text-sm font-medium tracking-wide text-amber-200"
         >
           <img src="/favicon.svg" alt="" className="size-6 rounded" />
           Hilal Proof
