@@ -107,7 +107,7 @@ backend's models. After changing `backend/src/hilalproof/models.py` or a route, 
 - [`BACKLOG.md`](BACKLOG.md): what was left out, including the findings of a design audit.
 - [`docs/submission.md`](docs/submission.md): the BuildGood submission notes and the outline
   of the demo video.
-- [`docs/slides/`](docs/slides/): three slides for the demo, as PowerPoint, HTML and pictures.
+- [`docs/slides/`](docs/slides/): four slides for the demo, as PowerPoint, HTML and pictures.
 - [`docs/solutions/`](docs/solutions/): lessons from problems already solved here.
 - [`docs/plans/`](docs/plans/): the plan the first version was built from. It is a record of
   that weekend and is not kept up to date.

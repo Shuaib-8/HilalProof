@@ -39,8 +39,9 @@ No AI model runs inside the app. Every verdict comes from calculation.
 
 ## Demo outline
 
-The three slides in [`slides/`](slides/) open and close the video. Everything between them
-is the live site.
+Three of the four slides in [`slides/`](slides/) open and close the video, and everything
+between them is the live site. Slide 2 shows the app in three screenshots. It is for anyone
+reading the deck without the demo, so skip it when recording.
 
 | Time | Show | Say |
 |---|---|---|
@@ -50,8 +51,8 @@ is the live site.
 | 1:45 | Upload the London photo, `img/rajab-2026-sighting-ex.jpg` | It came from Facebook, which strips the time and place, so the ones in the file are our estimates. Confirm them and read the verdict: consistent, grade A |
 | 2:45 | The forwarded photo sample | With the location removed it says so, and does not guess |
 | 3:05 | The line under the verdict, and the three statements at the foot of the page | What it does not do: rule on the month, or detect edited photos |
-| 3:15 | Slide 2, why you can trust the answer | Every verdict is a calculation, checked against the US Naval Observatory and Yallop's criterion. No AI model inside |
-| 3:35 | Slide 3, the larger idea | The shared record this could become, and that it is not built yet. Name the photographer of the London photo |
+| 3:15 | Slide 3, why you can trust the answer | Every verdict is a calculation, checked against the US Naval Observatory and Yallop's criterion. No AI model inside |
+| 3:35 | Slide 4, the larger idea | The shared record this could become, and that it is not built yet. Name the photographer of the London photo |
 
 ## Points the video must land
 
